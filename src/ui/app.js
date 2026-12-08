@@ -4,8 +4,9 @@
 import { loadData, saveData } from '../store/storage.js';
 import { replay } from '../engine/game.js';
 import * as home from './screens/home.js';
+import * as setup from './screens/setup.js';
 
-const SCREENS = { home };
+const SCREENS = { home, setup };
 const SHEETS = {};
 
 const GLOBAL_ACTIONS = {
