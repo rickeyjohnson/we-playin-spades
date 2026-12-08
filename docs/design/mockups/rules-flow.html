@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spades: flow with your rules</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#ececea;color:#222;padding:32px 20px 70px}
+.intro{max-width:900px;margin:0 auto 18px;text-align:center}
+.intro h1{font-size:22px;font-weight:650;margin-bottom:6px}
+.intro p{color:#555;font-size:15px;line-height:1.5}
+.box{max-width:900px;margin:0 auto 10px;background:#fff;border-radius:14px;padding:16px 22px;font-size:14px;color:#444;line-height:1.55}
+.box h2{font-size:15px;margin-bottom:6px;color:#222}
+.box ul,.box ol{padding-left:20px}
+.box li{margin:2px 0}
+.box code{font-size:12.5px;background:#f1f1f3;padding:1px 5px;border-radius:4px}
+.section{max-width:1400px;margin:40px auto 14px;padding:0 16px;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#666;display:flex;align-items:center;gap:12px}
+.section::after{content:"";flex:1;height:1px;background:#d2d2cf}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(332px,1fr));gap:34px 8px;max-width:1400px;margin:0 auto;justify-items:center}
+.step{display:flex;flex-direction:column;align-items:center;gap:14px}
+.steplabel{width:300px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#555;display:flex;align-items:center;gap:8px}
+.steplabel b{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 5px;border-radius:12px;background:#0b0b0e;color:#fff;font-size:12px;letter-spacing:0}
+.caption{width:300px;font-size:13.5px;color:#555;line-height:1.45}
+.caption cite{font-style:normal;font-size:12px;color:#999}
+
+/* ===== phone + Broadcast theme ===== */
+.phone{width:300px;height:620px;border-radius:38px;overflow:hidden;box-shadow:0 0 0 8px #1b1b1d,0 18px 40px rgba(0,0,0,.28);display:flex;flex-direction:column;position:relative;background:#f3f3f5;color:#0b0b0e;font-family:'Barlow Condensed',sans-serif}
+.notch{height:28px;flex:none;background:#0b0b0e}
+.notch::after{content:"";display:block;width:92px;height:22px;background:#1b1b1d;border-radius:0 0 14px 14px;margin:0 auto}
+.red{--c:#e1251b}
+.blue{--c:#1b4fd8}
+.hdr{background:#0b0b0e;color:#fff;padding:6px 16px 10px;display:flex;justify-content:space-between;align-items:baseline;flex:none}
+.hdr .t{font-family:'Anton',sans-serif;font-size:19px;letter-spacing:.05em;text-transform:uppercase}
+.hdr .m{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#9a9aa6}
+.hdr .m u{text-decoration:none;color:#fff;margin-left:8px}
+.lbl{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#70707c}
+.card{background:#fff;border-radius:12px;box-shadow:0 1px 0 rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.06)}
+.cta{margin:auto 14px 22px;height:56px;border-radius:12px;background:#0b0b0e;color:#fff;font-family:'Anton',sans-serif;font-size:20px;letter-spacing:.06em;text-transform:uppercase;border:none;flex:none}
+.pad{padding:12px 14px 0}
+
+/* mode switch */
+.modebar{background:#0b0b0e;padding:0 14px 12px;flex:none}
+.mode{display:grid;grid-template-columns:1fr 1fr;background:#1f1f25;border-radius:10px;padding:3px}
+.mode span{text-align:center;padding:6px 0;font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-radius:8px;color:#9a9aa6}
+.mode span.on{background:#fff;color:#0b0b0e}
+
+/* big team blocks */
+.tk{background:var(--c);color:#fff;padding:11px 16px 13px;flex:none}
+.tkhead{display:flex;justify-content:space-between;align-items:baseline}
+.tkhead span{font-family:'Anton',sans-serif;font-size:18px;letter-spacing:.08em;text-transform:uppercase}
+.tkhead small{font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;opacity:.8}
+.badge{display:inline-block;font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:.1em;background:#fff;color:var(--c);padding:1px 7px;border-radius:3px;margin-left:8px;vertical-align:3px}
+.bigstep{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:4px}
+.bigstep span{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:28px;font-weight:600}
+.bigstep span.dis{opacity:.35}
+.bigstep b{font-family:'Anton',sans-serif;font-size:62px;font-weight:400;line-height:1;min-width:60px;text-align:center}
+.bigstep.auto span{visibility:hidden}
+.tknote{text-align:center;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.85;margin-top:4px}
+.chips{display:flex;justify-content:center;gap:8px;margin-top:8px}
+.chip{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 12px;border-radius:999px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
+.chip.on{background:#fff;color:var(--c);box-shadow:none}
+.nilpill{display:flex;align-items:center;gap:8px;background:#fff;color:var(--c);border-radius:8px;padding:5px 10px;margin-top:8px;font-size:16px;font-weight:700}
+.nilpill small{font-size:13px;font-weight:600;color:#50505c;letter-spacing:.04em}
+.nilpill i{font-style:normal;color:#9a9aa6;margin-left:auto;font-size:15px}
+.check{text-align:center;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#50505c;margin:0 0 8px}
+
+/* nil made/broken switch */
+.niltog{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.14);border-radius:10px;padding:5px 5px 5px 12px;margin-top:8px}
+.niltog .l{font-size:16px;font-weight:700}
+.sw{display:grid;grid-template-columns:1fr 1fr;background:rgba(0,0,0,.2);border-radius:8px;padding:2px}
+.sw i{font-style:normal;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:6px;color:rgba(255,255,255,.75);text-align:center}
+.sw i.on{background:#fff;color:var(--c)}
+
+/* points breakdown */
+.bd{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:10px 14px 12px}
+.bd .h{font-family:'Anton',sans-serif;font-size:26px;line-height:1.15}
+.bd .h small{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#70707c;margin-right:6px;vertical-align:4px}
+.bd .us .h{color:#e1251b}
+.bd .them .h{color:#1b4fd8}
+.bd .l{display:flex;justify-content:space-between;font-size:14px;font-weight:500;color:#50505c;line-height:1.35}
+.bd .l .neg{color:#e1251b;font-weight:700}
+
+/* setup */
+.tablecard{position:relative;height:184px}
+.tbl{position:absolute;left:50%;top:50%;width:100px;height:76px;transform:translate(-50%,-50%);background:#0b0b0e;border-radius:14px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:26px;line-height:1}
+.tbl small{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#9a9aa6;margin-top:5px}
+.seat{position:absolute;min-width:64px;height:34px;padding:0 10px;border-radius:8px;background:var(--c);color:#fff;font-family:'Anton',sans-serif;font-size:17px;letter-spacing:.06em;text-transform:uppercase;display:grid;place-items:center}
+.s-top{top:10px;left:50%;transform:translateX(-50%)}
+.s-bot{bottom:10px;left:50%;transform:translateX(-50%)}
+.s-left{left:8px;top:50%;transform:translateY(-50%)}
+.s-right{right:8px;top:50%;transform:translateY(-50%)}
+.dd{position:absolute;top:-10px;left:-10px;width:22px;height:22px;border-radius:50%;background:#0b0b0e;color:#fff;border:2px solid #fff;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12px;letter-spacing:0;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.tfrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.tf{background:var(--c);color:#fff;border-radius:10px;padding:6px 10px}
+.tf small{display:block;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+.tf b{font-family:'Anton',sans-serif;font-weight:400;font-size:20px;letter-spacing:.06em;text-transform:uppercase}
+.mt{margin:12px 0 6px}
+.seg{display:grid;grid-template-columns:repeat(5,1fr);padding:3px}
+.seg span{text-align:center;padding:7px 0;font-size:16px;font-weight:700;border-radius:8px;color:#50505c}
+.seg span.on{background:#0b0b0e;color:#fff}
+.derived{font-size:14px;font-weight:600;color:#70707c;text-align:center;margin-top:8px}
+.tiny{font-size:12px;font-weight:600;letter-spacing:.06em;color:#9a9aa6;text-align:center;margin-top:6px}
+
+/* hand-1 notice */
+.notice{padding:10px 14px;font-size:15px;font-weight:500;color:#50505c;line-height:1.3}
+.notice b{display:block;font-family:'Anton',sans-serif;font-weight:400;font-size:16px;color:#0b0b0e;letter-spacing:.05em;text-transform:uppercase;margin-bottom:2px}
+
+/* scoreboard */
+.teams{display:grid;grid-template-columns:1fr 1fr;flex:none}
+.team{background:var(--c);color:#fff;padding:13px 14px 14px;position:relative}
+.tname{font-family:'Anton',sans-serif;font-size:18px;letter-spacing:.08em;text-transform:uppercase}
+.players{font-size:13px;font-weight:600;color:rgba(255,255,255,.75)}
+.score{font-family:'Anton',sans-serif;font-size:74px;line-height:.98;margin-top:6px}
+.leadtag{position:absolute;top:13px;right:12px;font-size:12px;font-weight:700;letter-spacing:.06em;background:#fff;color:var(--c);padding:1px 6px;border-radius:3px}
+.delta{display:inline-block;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:.02em;background:rgba(0,0,0,.22);padding:0 6px;border-radius:3px;margin-left:6px;vertical-align:3px}
+.bags{display:flex;gap:2px;margin-top:8px}
+.bags i{display:block;flex:1;height:5px;background:rgba(255,255,255,.3)}
+.bags i.on{background:#fff}
+.baglabel{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.85);margin-top:5px}
+.toast{background:#0b0b0e;padding:0 14px 10px;flex:none}
+.toast div{background:#22222a;color:#fff;border-radius:10px;padding:7px 12px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;line-height:1.25}
+.toast .u{margin-left:auto;font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:13px;text-decoration:underline;white-space:nowrap}
+.next{margin:14px 14px 0;padding:10px 14px}
+.next p{font-size:17px;font-weight:600;margin-top:2px}
+.history{margin:10px 14px 0}
+.hrow{display:grid;grid-template-columns:26px 1fr 1fr;padding:6px 4px;border-bottom:1px solid #e2e2e8;font-size:16px;font-variant-numeric:tabular-nums}
+.hrow.head{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#70707c}
+.hrow i{font-style:normal;color:#8a8a96;margin-right:6px}
+.hrow i.neg{color:#e1251b}
+.hrow b{font-weight:700}
+
+/* individual list */
+.totals{display:grid;grid-template-columns:1fr 1fr;flex:none}
+.totals>div{background:var(--c);color:#fff;padding:9px 14px 11px;display:flex;align-items:center;gap:8px}
+.totals span{font-family:'Anton',sans-serif;font-size:16px;letter-spacing:.08em;text-transform:uppercase}
+.totals em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:#fff;color:var(--c);padding:0 5px;border-radius:3px}
+.totals b{font-family:'Anton',sans-serif;font-size:40px;font-weight:400;line-height:1;margin-left:auto}
+.sp{display:flex;justify-content:space-between;margin-bottom:8px}
+.sp .r{color:#0b0b0e}
+.bidlist{display:flex;flex-direction:column;gap:8px}
+.brow{display:flex;align-items:center;gap:8px;padding:7px 8px 7px 12px;border-left:5px solid var(--c)}
+.who{flex:1}
+.who b{display:block;font-size:19px;font-weight:700;line-height:1.1}
+.who small{font-size:12px;color:#8a8a96;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.d{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#0b0b0e;color:#fff;font-size:11px;font-style:normal;vertical-align:2px;margin-left:3px}
+.chipcol{display:flex;flex-direction:column;gap:4px}
+.mini{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border:1.5px solid #d4d4da;color:#8a8a96;border-radius:999px;padding:1px 8px;text-align:center}
+.mini.on{background:#0b0b0e;border-color:#0b0b0e;color:#fff}
+.stp{display:flex;align-items:center;border:1.5px solid #e2e2e8;border-radius:10px;overflow:hidden}
+.stp span{width:29px;height:38px;display:grid;place-items:center;font-size:21px;font-weight:600;color:#50505c;background:#f7f7f9}
+.stp b{width:32px;text-align:center;font-family:'Anton',sans-serif;font-size:22px;font-weight:400}
+.stp.off{opacity:.3}
+.x2{font-size:11px;font-weight:700;background:#0b0b0e;color:#fff;border-radius:3px;padding:0 4px;margin-left:4px;vertical-align:2px;letter-spacing:.04em}
+
+/* sheets */
+.scrim{position:absolute;inset:0;background:rgba(11,11,14,.5)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#f3f3f5;border-radius:22px 22px 0 0;padding:8px 14px 0;display:flex;flex-direction:column;box-shadow:0 -8px 24px rgba(0,0,0,.2)}
+.grab{width:40px;height:5px;border-radius:3px;background:#cfcfd6;margin:0 auto 10px}
+.headline{font-family:'Anton',sans-serif;font-size:24px;text-transform:uppercase;letter-spacing:.02em;line-height:1.1;margin:0 0 10px}
+.pen{display:flex;align-items:center;gap:8px;padding:9px 10px 9px 12px;border-bottom:1px solid #ececf1}
+.pen:last-child{border-bottom:none}
+.pen .tx{flex:1}
+.pen .tx b{display:block;font-size:17px;font-weight:700;line-height:1.15}
+.pen .tx small{font-size:13px;color:#70707c;font-weight:500;line-height:1.2;display:block}
+.tbtn{display:grid;place-items:center;height:34px;min-width:50px;padding:0 9px;border-radius:8px;background:var(--c);color:#fff;font-family:'Anton',sans-serif;font-size:14px;letter-spacing:.06em;text-transform:uppercase;position:relative}
+.tbtn.k{background:#0b0b0e}
+.tbtn .w{position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;background:#f5b300;color:#0b0b0e;font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;display:grid;place-items:center}
+.sheet .cta{margin:10px 0 22px}
+
+/* game over */
+.win{background:#e1251b;color:#fff}
+.win .notch{background:#e1251b}
+.go{padding:30px 22px 0;text-align:center}
+.gol{font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;opacity:.85}
+.boston{display:inline-block;font-family:'Anton',sans-serif;font-size:22px;letter-spacing:.14em;text-transform:uppercase;background:#fff;color:#e1251b;padding:2px 14px;border-radius:4px;margin-top:12px}
+.gow{font-family:'Anton',sans-serif;font-size:84px;line-height:1;text-transform:uppercase;margin-top:8px}
+.gop{font-size:18px;font-weight:600;opacity:.85;margin-top:4px}
+.final{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:22px}
+.final span{display:block;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;opacity:.8}
+.final b{font-family:'Anton',sans-serif;font-size:48px;font-weight:400;line-height:1}
+.final .lose{opacity:.55}
+.dash{font-family:'Anton',sans-serif;font-size:30px;opacity:.5}
+.gonote{margin-top:20px;background:rgba(255,255,255,.14);border-radius:10px;padding:10px 12px;font-size:15px;font-weight:600;line-height:1.3}
+.gobtns{margin-top:auto;padding:0 14px 22px;display:flex;flex-direction:column;gap:8px;text-align:center}
+.gobtns button{height:52px;border-radius:12px;font-family:'Anton',sans-serif;font-size:20px;letter-spacing:.06em;text-transform:uppercase;border:none}
+.w1{background:#fff;color:#e1251b}
+.w2{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
+
+/* gallery */
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:30px 14px;max-width:1100px;margin:0 auto;justify-items:center}
+.gitem{width:300px;display:flex;flex-direction:column;gap:10px}
+.gitem h4{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#555}
+.gitem p{font-size:13.5px;color:#555;line-height:1.45}
+.gframe{border-radius:16px;overflow:hidden;background:#f3f3f5;font-family:'Barlow Condensed',sans-serif;color:#0b0b0e;box-shadow:0 0 0 6px #1b1b1d,0 10px 24px rgba(0,0,0,.18)}
+.gframe .pad{padding:12px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.pick span{text-align:center;padding:9px 0;border-radius:9px;background:#fff;font-size:17px;font-weight:700;box-shadow:inset 0 0 0 1.5px #e2e2e8}
+.pick span.on{background:#1b4fd8;color:#fff;box-shadow:none}
+.pick span.wide{grid-column:span 2}
+.rule{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;font-size:16px;font-weight:600;margin-top:8px}
+.rule small{font-size:13px;color:#8a8a96;font-weight:500;margin-left:4px}
+.tog{display:block;width:38px;height:22px;border-radius:11px;background:#d4d4da;position:relative}
+.tog::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.bostonbar{background:#fff;color:#e1251b;font-family:'Anton',sans-serif;font-size:18px;letter-spacing:.1em;text-transform:uppercase;text-align:center;border-radius:6px;padding:3px 0;margin-top:8px}
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <h1>The flow, rebuilt on your rulebook</h1>
+  <p>A normal hand is still: bid, play, enter tricks, save. Nil, blind, Ten, Board, double nil and Boston only appear when you tap into them.</p>
+</div>
+
+<div class="box">
+  <h2>What changed from last round</h2>
+  <ul>
+    <li><b>Setup has no rule switches anymore.</b> Your rules are fixed, and the target score sets the nil value and bag limit for you (Article 7).</li>
+    <li><b>Hand 1 skips bidding.</b> You go straight to entering tricks, at 10 points per trick with no bags (5.1.3).</li>
+    <li><b>The dealer bids first</b>, so the dealing team's block is on top (5.1).</li>
+    <li><b>The recap screen is gone</b>, which saves a tap. The point breakdown now shows on the tricks screen before you save, and the scoreboard has an Undo.</li>
+    <li><b>The bag bar's length follows the target:</b> 10 boxes at 500, 6 at 300 (7.4).</li>
+  </ul>
+</div>
+
+<!-- ================= MAIN FLOW ================= -->
+<div class="section">The normal hand</div>
+<div class="flow">
+
+  <!-- 1 SETUP -->
+  <div class="step">
+    <div class="steplabel"><b>1</b>Seat the table</div>
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="hdr"><span class="t">New game</span><span class="m">Setup</span></div>
+      <div class="pad">
+        <div class="card tablecard">
+          <div class="tbl">♠<small>deal goes ↻</small></div>
+          <div class="seat red s-top">Jay</div>
+          <div class="seat blue s-right">Dre<i class="dd">D</i></div>
+          <div class="seat red s-bot">Mo</div>
+          <div class="seat blue s-left">Kim</div>
+        </div>
+        <div class="tiny">Tap a seat to name it · tap D for first dealer</div>
+        <div class="tfrow">
+          <div class="tf red"><small>Jay &amp; Mo</small><b>Us</b></div>
+          <div class="tf blue"><small>Dre &amp; Kim</small><b>Them</b></div>
+        </div>
+        <div class="lbl mt">Play to</div>
+        <div class="card seg"><span>200</span><span>250</span><span>300</span><span>400</span><span class="on">500</span></div>
+        <div class="derived">Nil ±100 · 10 bags = −100</div>
+      </div>
+      <button class="cta">Start game</button>
+    </div>
+    <p class="caption">Players are placed around a table drawing, so partners sit across and the deal order is clear. Pick the target score and the app fills in the nil value and bag penalty. <cite>4.1, 4.4, 10.1</cite></p>
+  </div>
+
+  <!-- 2 HAND 1 -->
+  <div class="step">
+    <div class="steplabel"><b>2</b>Hand 1: no bids</div>
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="hdr"><span class="t">Hand 1 · Tricks</span><span class="m">Dre deals</span></div>
+      <div class="tk red">
+        <div class="tkhead"><span>Us took</span><small>Jay &amp; Mo</small></div>
+        <div class="bigstep"><span>−</span><b>7</b><span>+</span></div>
+        <div class="tknote">+70</div>
+      </div>
+      <div class="tk blue">
+        <div class="tkhead"><span>Them took</span><small>Dre &amp; Kim</small></div>
+        <div class="bigstep auto"><span>−</span><b>6</b><span>+</span></div>
+        <div class="tknote">Filled in · +60</div>
+      </div>
+      <div class="pad">
+        <div class="card notice"><b>No bidding in hand 1</b>Each team scores 10 per trick. No bags, no sets.</div>
+      </div>
+      <button class="cta">Save hand</button>
+    </div>
+    <p class="caption">The first hand goes straight to tricks: enter one number and save. <cite>5.1.3</cite></p>
+  </div>
+
+  <!-- 3 BIDS TEAM -->
+  <div class="step">
+    <div class="steplabel"><b>3</b>Bids (team mode)</div>
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="hdr"><span class="t">Hand 6 · Bids</span><span class="m">Mo deals</span></div>
+      <div class="modebar"><div class="mode"><span class="on">Team</span><span>Individual</span></div></div>
+      <div class="tk red">
+        <div class="tkhead"><span>Us bid</span><small>Bids first</small></div>
+        <div class="bigstep"><span>−</span><b>5</b><span>+</span></div>
+        <div class="chips"><span class="chip">Blind</span><span class="chip">Nil</span></div>
+      </div>
+      <div class="tk blue">
+        <div class="tkhead"><span>Them bid</span><small>Dre &amp; Kim</small></div>
+        <div class="nilpill">Kim <small>Nil · ±100</small><i>✕</i></div>
+        <div class="bigstep"><span>−</span><b>6</b><span>+</span></div>
+        <div class="tknote">Dre's bid · at least 4</div>
+      </div>
+      <div class="pad"><div class="check">Us 5 · Them 6 + nil</div></div>
+      <button class="cta">Lock bids</button>
+    </div>
+    <p class="caption">Usually it's two numbers and Lock. Counters can't go below 4 (Board) or above 13. Tap Nil to pick who's going nil, and that player's partner gets the counter. <cite>5.1, 5.6, 5.9</cite></p>
+  </div>
+
+  <!-- 4 TRICKS -->
+  <div class="step">
+    <div class="steplabel"><b>4</b>Enter tricks</div>
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="hdr"><span class="t">Hand 6 · Tricks</span><span class="m"><u>⚑ Penalty</u></span></div>
+      <div class="tk red">
+        <div class="tkhead"><span>Us took</span><small>bid 5</small></div>
+        <div class="bigstep"><span>−</span><b>6</b><span>+</span></div>
+        <div class="tknote">Made it · 1 bag</div>
+      </div>
+      <div class="tk blue">
+        <div class="tkhead"><span>Them took</span><small>bid 6 + nil</small></div>
+        <div class="bigstep auto"><span>−</span><b>7</b><span>+</span></div>
+        <div class="niltog"><span class="l">Kim's nil</span><span class="sw"><i>Made</i><i class="on">Broken</i></span></div>
+      </div>
+      <div class="pad">
+        <div class="card bd">
+          <div class="us"><div class="h"><small>Us</small>+51</div><div class="l"><span>Bid 5 made</span><span>+50</span></div><div class="l"><span>1 bag</span><span>+1</span></div></div>
+          <div class="them"><div class="h"><small>Them</small>−39</div><div class="l"><span>Bid 6 made</span><span>+60</span></div><div class="l"><span>Nil broken</span><span class="neg">−100</span></div><div class="l"><span>1 bag</span><span>+1</span></div></div>
+        </div>
+      </div>
+      <button class="cta">Save hand</button>
+    </div>
+    <p class="caption">Enter one team's tricks and the other fills in. Each nil gets a single Made/Broken switch, because Kim's trick still counts toward Dre's bid. You see the full breakdown before saving. <cite>7.2, 7.3, 7.6</cite></p>
+  </div>
+
+  <!-- 5 SCOREBOARD -->
+  <div class="step">
+    <div class="steplabel"><b>5</b>Scoreboard</div>
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="hdr"><span class="t">Spades</span><span class="m">To 500 <u>⚑</u></span></div>
+      <div class="toast"><div>Hand 6 saved · Kim's nil broken<span class="u">Undo</span></div></div>
+      <section class="teams">
+        <div class="team red">
+          <div class="tname">Us<span class="delta">+51</span></div><div class="players">Jay &amp; Mo</div>
+          <div class="score">244</div>
+          <div class="bags"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="baglabel">4 of 10 bags</div>
+        </div>
+        <div class="team blue">
+          <span class="leadtag">+13</span>
+          <div class="tname">Them<span class="delta">−39</span></div><div class="players">Dre &amp; Kim</div>
+          <div class="score">257</div>
+          <div class="bags"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+          <div class="baglabel">7 of 10 bags</div>
+        </div>
+      </section>
+      <section class="card next">
+        <div class="lbl">Hand 7</div>
+        <p>Kim deals · Them bid first</p>
+      </section>
+      <section class="history">
+        <div class="hrow head"><span>#</span><span>Us</span><span>Them</span></div>
+        <div class="hrow"><span>5</span><span><i>+61</i><b>193</b></span><span><i>+51</i><b>296</b></span></div>
+        <div class="hrow"><span>6</span><span><i>+51</i><b>244</b></span><span><i class="neg">−39</i><b>257</b></span></div>
+      </section>
+      <button class="cta">Enter bids</button>
+    </div>
+    <p class="caption">After you save, the scoreboard shows what changed and offers an Undo. It tells you who deals next and which team bids first. ⚑ opens Penalties. Tap any past hand to edit it.</p>
+  </div>
+
+</div>
+
+<!-- ================= SPECIAL SITUATIONS ================= -->
+<div class="section">When something special happens</div>
+<div class="flow">
+
+  <!-- 6 INDIVIDUAL -->
+  <div class="step">
+    <div class="steplabel"><b>6</b>Bids (individual mode)</div>
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="hdr"><span class="t">Hand 6 · Bids</span><span class="m">Mo deals</span></div>
+      <div class="modebar"><div class="mode"><span>Team</span><span class="on">Individual</span></div></div>
+      <div class="totals">
+        <div class="red"><span>Us</span><b>5</b></div>
+        <div class="blue"><span>Them</span><em>+nil</em><b>6</b></div>
+      </div>
+      <div class="pad">
+        <div class="lbl sp"><span>Dealer bids first</span><span class="r">↻ clockwise</span></div>
+        <div class="bidlist">
+          <div class="card brow red"><div class="who"><b>Mo <i class="d">D</i></b><small>1st</small></div><div class="chipcol"><span class="mini">Blind</span><span class="mini">Nil</span></div><div class="stp"><span>−</span><b>2</b><span>+</span></div></div>
+          <div class="card brow blue"><div class="who"><b>Kim</b><small>2nd</small></div><div class="chipcol"><span class="mini">Blind</span><span class="mini on">Nil</span></div><div class="stp off"><span>−</span><b>0</b><span>+</span></div></div>
+          <div class="card brow red"><div class="who"><b>Jay</b><small>3rd · last for Us</small></div><div class="chipcol"><span class="mini">Blind</span><span class="mini">Nil</span></div><div class="stp"><span>−</span><b>3</b><span>+</span></div></div>
+          <div class="card brow blue"><div class="who"><b>Dre</b><small>4th · min 4</small></div><div class="chipcol"><span class="mini">Blind</span><span class="mini">Nil</span></div><div class="stp"><span>−</span><b>6</b><span>+</span></div></div>
+        </div>
+      </div>
+      <button class="cta">Lock bids</button>
+    </div>
+    <p class="caption">Use this mode when only one partner bids blind, or to record each player's bid. Rows follow the real bidding order, and the second bidder on each team can't go below what Board requires. <cite>5.1.2, 5.5.3, 5.6</cite></p>
+  </div>
+
+  <!-- 7 PENALTIES -->
+  <div class="step">
+    <div class="steplabel"><b>7</b>Penalties &amp; redeals</div>
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="hdr"><span class="t">Hand 6 · Tricks</span><span class="m">⚑ Penalty</span></div>
+      <div class="tk red">
+        <div class="tkhead"><span>Us took</span><small>bid 5</small></div>
+        <div class="bigstep"><span>−</span><b>6</b><span>+</span></div>
+      </div>
+      <div class="scrim"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div class="headline">Penalties</div>
+        <div class="card">
+          <div class="pen"><div class="tx"><b>Renege</b><small>That team's bids don't score this hand</small></div><span class="tbtn red">Us</span><span class="tbtn blue">Them</span></div>
+          <div class="pen"><div class="tx"><b>Table talk</b><small>1st time warning, then −10</small></div><span class="tbtn red">Us<i class="w">!</i></span><span class="tbtn blue">Them</span></div>
+          <div class="pen"><div class="tx"><b>False renege call</b><small>Calling team −30</small></div><span class="tbtn red">Us</span><span class="tbtn blue">Them</span></div>
+          <div class="pen"><div class="tx"><b>Misdeal / no spades</b><small>Void the hand · Mo deals again</small></div><span class="tbtn k">Redeal</span></div>
+        </div>
+        <button class="cta">Done</button>
+      </div>
+    </div>
+    <p class="caption">Kept out of the way behind ⚑. The app remembers who's already had a table-talk warning (the yellow "!"). Penalties show up as their own rows in the history. <cite>4.4.3, 6.7, 8.2, 8.6, 9.1.5</cite></p>
+  </div>
+
+  <!-- 8 BOSTON -->
+  <div class="step">
+    <div class="steplabel"><b>8</b>Boston</div>
+    <div class="phone win">
+      <div class="notch"></div>
+      <div class="go">
+        <div class="gol">Hand 9 · took all 13</div>
+        <div class="boston">Boston</div>
+        <div class="gow">Us win</div>
+        <div class="gop">Jay &amp; Mo</div>
+        <div class="final">
+          <div><span>Us</span><b>388</b></div>
+          <div class="dash">–</div>
+          <div class="lose"><span>Them</span><b>421</b></div>
+        </div>
+        <div class="gonote">A Boston wins on the spot, even from behind. The only thing that stops it is a double nil made by the other team.</div>
+      </div>
+      <div class="gobtns">
+        <button class="w1">Rematch</button>
+        <button class="w2">New game</button>
+      </div>
+    </div>
+    <p class="caption">Enter 13 for a team and the tricks screen flags "Boston". Saving ends the game. A normal win at the target score uses this same screen without the Boston badge, and a tie says "Tied, play another hand". <cite>7.7, 10.1.5</cite></p>
+  </div>
+
+</div>
+
+<!-- ================= GALLERY ================= -->
+<div class="section">Special bids, close up</div>
+<div class="gal">
+
+  <div class="gitem">
+    <h4>Board</h4>
+    <div class="gframe"><div class="tk red">
+      <div class="tkhead"><span>Us bid<i class="badge">Board</i></span><small>Jay &amp; Mo</small></div>
+      <div class="bigstep"><span class="dis">−</span><b>4</b><span>+</span></div>
+      <div class="tknote">Lowest a team can bid</div>
+    </div></div>
+    <p>The counter stops at 4, and the label says Board. <cite>5.6</cite></p>
+  </div>
+
+  <div class="gitem">
+    <h4>Ten</h4>
+    <div class="gframe"><div class="tk red">
+      <div class="tkhead"><span>Us bid<i class="badge">Ten</i></span><small>Jay &amp; Mo</small></div>
+      <div class="bigstep"><span>−</span><b>10</b><span>+</span></div>
+      <div class="tknote">Exactly 10 = 200 · 11+ scores normally</div>
+    </div></div>
+    <p>The label appears automatically at 10. With both partners blind, exactly 10 scores 400. <cite>7.5</cite></p>
+  </div>
+
+  <div class="gitem">
+    <h4>Team blind</h4>
+    <div class="gframe"><div class="tk blue">
+      <div class="tkhead"><span>Them bid<i class="badge">Blind</i></span><small>Dre &amp; Kim</small></div>
+      <div class="bigstep"><span>−</span><b>6</b><span>+</span></div>
+      <div class="chips"><span class="chip on">Blind</span><span class="chip">Nil</span></div>
+      <div class="tknote">Exactly 6 = +120 · miss = −120, no bags</div>
+    </div></div>
+    <p>In team mode, Blind means both partners bid blind. If only one partner does, use individual mode. <cite>7.8</cite></p>
+  </div>
+
+  <div class="gitem">
+    <h4>Tapping "Nil"</h4>
+    <div class="gframe"><div class="pad">
+      <div class="lbl">Who's going nil?</div>
+      <div class="pick"><span>Dre</span><span class="on">Kim</span><span class="wide">Both · double nil</span></div>
+      <div class="card rule"><span>Blind nil <small>±200</small></span><i class="tog"></i></div>
+    </div></div>
+    <p>One small panel covers nil, double nil and blind nil. The values come from the target score. <cite>5.9, 7.6, 7.8.4</cite></p>
+  </div>
+
+  <div class="gitem">
+    <h4>Blind nil</h4>
+    <div class="gframe"><div class="tk blue">
+      <div class="tkhead"><span>Them bid</span><small>Dre &amp; Kim</small></div>
+      <div class="nilpill">Kim <small>Blind nil · ±200</small><i>✕</i></div>
+      <div class="bigstep"><span>−</span><b>5</b><span>+</span></div>
+      <div class="tknote">Dre's bid · at least 4</div>
+    </div></div>
+    <p>Same as nil, worth double. <cite>7.8.4</cite></p>
+  </div>
+
+  <div class="gitem">
+    <h4>Double nil</h4>
+    <div class="gframe"><div class="tk blue">
+      <div class="tkhead"><span>Them bid<i class="badge">Double nil</i></span><small></small></div>
+      <div class="nilpill">Dre <small>Nil · ±100</small><i>✕</i></div>
+      <div class="nilpill">Kim <small>Nil · ±100</small><i>✕</i></div>
+      <div class="tknote">No team bid · Board doesn't apply</div>
+    </div></div>
+    <p>No counter, just the two nils. On the tricks screen each one gets its own Made/Broken switch. <cite>5.9.2</cite></p>
+  </div>
+
+  <div class="gitem">
+    <h4>One partner blind</h4>
+    <div class="gframe"><div class="pad"><div class="bidlist">
+      <div class="card brow red"><div class="who"><b>Jay<span class="x2">×2</span></b><small>blind</small></div><div class="chipcol"><span class="mini on">Blind</span><span class="mini">Nil</span></div><div class="stp"><span>−</span><b>3</b><span>+</span></div></div>
+      <div class="card brow red"><div class="who"><b>Mo</b><small>looked</small></div><div class="chipcol"><span class="mini">Blind</span><span class="mini">Nil</span></div><div class="stp"><span>−</span><b>2</b><span>+</span></div></div>
+    </div></div></div>
+    <p>Individual mode. Only Jay's 3 counts double: taking exactly 5 scores 60 + 20 = 80. <cite>7.8.3</cite></p>
+  </div>
+
+  <div class="gitem">
+    <h4>Boston vs. double nil</h4>
+    <div class="gframe"><div class="tk red">
+      <div class="tkhead"><span>Us took</span><small>bid 6</small></div>
+      <div class="bigstep"><span>−</span><b>13</b><span class="dis">+</span></div>
+      <div class="bostonbar">Boston, but blocked</div>
+      <div class="tknote">Them made double nil · Us +130 · Them +200</div>
+    </div></div>
+    <p>This is the one case where a Boston doesn't end the game. <cite>7.7.3</cite></p>
+  </div>
+
+  <div class="gitem">
+    <h4>Bag penalty</h4>
+    <div class="gframe">
+      <div class="toast" style="padding-top:10px"><div>Them hit 10 bags · −100 · 2 carry over<span class="u">Undo</span></div></div>
+      <div class="teams">
+        <div class="team red"><div class="tname">Us<span class="delta">+40</span></div><div class="score" style="font-size:54px">284</div></div>
+        <div class="team blue"><div class="tname">Them<span class="delta">−55</span></div><div class="score" style="font-size:54px">202</div>
+          <div class="bags"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      </div>
+    </div>
+    <p>The penalty is applied automatically when a hand pushes a team to the limit. Leftover bags carry over, and it can happen at most once per hand. <cite>7.4</cite></p>
+  </div>
+
+</div>
+
+<div class="box" style="margin-top:40px">
+  <h2>Gaps in the rulebook I'll need answered before building the scoring</h2>
+  <ol>
+    <li><b>Renege penalty.</b> Clause 8.2.4 says the reneging team's bids "score nothing" (0 for the hand), but Appendix A says <code>S = −10B</code>. Which is right? Do that team's bags still count?</li>
+    <li><b>One partner blind, and the team misses.</b> Clause 7.8.5 says the blind bid scores −20 per trick and the partner's bid "is scored as a regular bid". Example: Jay bids 3 blind, Mo bids 2, and the team takes 6. Is that Jay −60 and Mo +20? Does Mo's extra trick count as a bag, given that 7.8.6 says a failed blind adds no bags?</li>
+    <li><b>Double nil when the team takes tricks.</b> With a team bid of 0, does each trick score 1 point and a bag (7.6.5), on top of the −100 for each broken nil?</li>
+    <li><b>Boston in hand 1.</b> There's no bidding in hand 1. Does taking all 13 still win the game?</li>
+  </ol>
+</div>
+
+</body>
+</html>

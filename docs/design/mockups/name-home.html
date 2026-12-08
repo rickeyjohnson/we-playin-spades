@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WE PLAYNIN' SPADES: home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#ececea;color:#222;padding:32px 20px 60px}
+.intro{max-width:900px;margin:0 auto 26px;text-align:center}
+.intro h1{font-size:22px;font-weight:650;margin-bottom:6px}
+.intro p{color:#555;font-size:15px;line-height:1.5}
+.flow{display:flex;flex-wrap:wrap;gap:34px 40px;justify-content:center;max-width:1100px;margin:0 auto}
+.step{display:flex;flex-direction:column;align-items:center;gap:14px}
+.steplabel{width:300px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#555;display:flex;align-items:center;gap:8px}
+.steplabel b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#0b0b0e;color:#fff;font-size:12px;letter-spacing:0}
+.caption{width:300px;font-size:13.5px;color:#555;line-height:1.45}
+
+.phone{width:300px;height:620px;border-radius:38px;overflow:hidden;box-shadow:0 0 0 8px #1b1b1d,0 18px 40px rgba(0,0,0,.28);display:flex;flex-direction:column;position:relative;background:#f3f3f5;color:#0b0b0e;font-family:'Barlow Condensed',sans-serif}
+.notch{height:28px;flex:none;background:#0b0b0e}
+.notch::after{content:"";display:block;width:92px;height:22px;background:#1b1b1d;border-radius:0 0 14px 14px;margin:0 auto}
+.red{--c:#e1251b}
+.blue{--c:#1b4fd8}
+.cta{margin:auto 14px 22px;height:56px;border-radius:12px;background:#0b0b0e;color:#fff;font-family:'Anton',sans-serif;font-size:20px;letter-spacing:.06em;text-transform:uppercase;border:none;flex:none}
+.lbl{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#70707c}
+
+/* home */
+.home{background:#0b0b0e}
+.logo{padding:26px 24px 0;color:#fff}
+.logo .suit{font-size:30px;line-height:1;margin-bottom:10px}
+.logo .w{font-family:'Anton',sans-serif;text-transform:uppercase;line-height:1;display:block;width:max-content}
+.logo .w1{font-size:38px;letter-spacing:.04em}
+.logo .w2{font-size:58px;background:#e1251b;padding:4px 10px 2px;margin:6px 0 6px -2px;letter-spacing:.01em}
+.logo .w3{font-size:58px;background:#1b4fd8;padding:4px 10px 2px;margin-left:-2px;letter-spacing:.02em}
+.tagline{margin-top:12px;font-size:15px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#8a8a96}
+.homesheet{margin-top:auto;padding-bottom:4px!important;background:#f3f3f5;border-radius:22px 22px 0 0;padding:16px 14px 0;display:flex;flex-direction:column}
+.resume{border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.06)}
+.resume .top{display:flex;justify-content:space-between;align-items:baseline;padding:10px 14px 8px}
+.resume .top b{font-family:'Anton',sans-serif;font-weight:400;font-size:18px;letter-spacing:.06em;text-transform:uppercase}
+.mini{display:grid;grid-template-columns:1fr 1fr}
+.mini div{background:var(--c);color:#fff;padding:8px 14px 10px;display:flex;align-items:baseline;justify-content:space-between}
+.mini span{font-family:'Anton',sans-serif;font-size:15px;letter-spacing:.08em;text-transform:uppercase}
+.mini b{font-family:'Anton',sans-serif;font-weight:400;font-size:34px;line-height:1}
+.homebtns{display:flex;flex-direction:column;gap:8px;margin:12px 0 26px}
+.homebtns button{height:50px;border-radius:12px;font-family:'Anton',sans-serif;font-size:19px;letter-spacing:.06em;text-transform:uppercase;border:none}
+.b1{background:#0b0b0e;color:#fff}
+.b2{background:#fff;color:#0b0b0e;box-shadow:inset 0 0 0 2px #0b0b0e}
+.b3{background:transparent;color:#50505c;font-size:15px!important;font-family:'Barlow Condensed',sans-serif!important;font-weight:700;letter-spacing:.12em!important;height:28px!important;text-decoration:underline}
+
+/* scoreboard */
+.hdr{background:#0b0b0e;color:#fff;padding:6px 16px 10px;display:flex;justify-content:space-between;align-items:baseline;flex:none}
+.hdr .t{font-family:'Anton',sans-serif;font-size:18px;letter-spacing:.04em;text-transform:uppercase}
+.hdr .t i{font-style:normal;color:#e1251b}
+.hdr .m{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#9a9aa6}
+.hdr .m u{text-decoration:none;color:#fff;margin-left:8px}
+.toast{background:#0b0b0e;padding:0 14px 10px;flex:none}
+.toast div{background:#22222a;color:#fff;border-radius:10px;padding:7px 12px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.toast .u{margin-left:auto;font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:13px;text-decoration:underline}
+.teams{display:grid;grid-template-columns:1fr 1fr;flex:none}
+.team{background:var(--c);color:#fff;padding:13px 14px 14px;position:relative}
+.tname{font-family:'Anton',sans-serif;font-size:18px;letter-spacing:.08em;text-transform:uppercase}
+.players{font-size:13px;font-weight:600;color:rgba(255,255,255,.75)}
+.score{font-family:'Anton',sans-serif;font-size:74px;line-height:.98;margin-top:6px}
+.leadtag{position:absolute;top:13px;right:12px;font-size:12px;font-weight:700;letter-spacing:.06em;background:#fff;color:var(--c);padding:1px 6px;border-radius:3px}
+.delta{display:inline-block;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;background:rgba(0,0,0,.22);padding:0 6px;border-radius:3px;margin-left:6px;vertical-align:3px}
+.bags{display:flex;gap:2px;margin-top:8px}
+.bags i{display:block;flex:1;height:5px;background:rgba(255,255,255,.3)}
+.bags i.on{background:#fff}
+.baglabel{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.85);margin-top:5px}
+.card{background:#fff;border-radius:12px;box-shadow:0 1px 0 rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.06)}
+.next{margin:14px 14px 0;padding:10px 14px}
+.next p{font-size:17px;font-weight:600;margin-top:2px}
+.history{margin:10px 14px 0}
+.hrow{display:grid;grid-template-columns:26px 1fr 1fr;padding:6px 4px;border-bottom:1px solid #e2e2e8;font-size:16px;font-variant-numeric:tabular-nums}
+.hrow.head{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#70707c}
+.hrow i{font-style:normal;color:#8a8a96;margin-right:6px}
+.hrow i.neg{color:#e1251b}
+.hrow b{font-weight:700}
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <h1>WE PLAYNIN' SPADES</h1>
+  <p>The name on the home screen and in the scoreboard header.</p>
+</div>
+
+<div class="flow">
+
+  <div class="step">
+    <div class="steplabel"><b>0</b>Home</div>
+    <div class="phone home">
+      <div class="notch"></div>
+      <div class="logo">
+        <div class="suit">♠</div>
+        <span class="w w1">We</span>
+        <span class="w w2">Playnin'</span>
+        <span class="w w3">Spades</span>
+        <div class="tagline">Keep score. Settle arguments.</div>
+      </div>
+      <div class="homesheet">
+        <div class="resume">
+          <div class="top"><b>Continue</b><span class="lbl">Hand 7 · to 500</span></div>
+          <div class="mini"><div class="red"><span>Us</span><b>244</b></div><div class="blue"><span>Them</span><b>257</b></div></div>
+        </div>
+        <div class="homebtns">
+          <button class="b1">New game</button>
+          <button class="b2">Rematch · same teams</button>
+          <button class="b3">Rulebook</button>
+        </div>
+      </div>
+    </div>
+    <p class="caption">Opens straight to the game in progress. Rematch reuses the last seating and target score. "Rulebook" (an idea) would put your Constitution in the app, so the table can look up a clause in the middle of an argument.</p>
+  </div>
+
+  <div class="step">
+    <div class="steplabel"><b>5</b>Scoreboard header</div>
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="hdr"><span class="t">We Playnin' <i>Spades</i></span><span class="m">To 500 <u>⚑</u></span></div>
+      <div class="toast"><div>Hand 6 saved · Kim's nil broken<span class="u">Undo</span></div></div>
+      <section class="teams">
+        <div class="team red">
+          <div class="tname">Us<span class="delta">+51</span></div><div class="players">Jay &amp; Mo</div>
+          <div class="score">244</div>
+          <div class="bags"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="baglabel">4 of 10 bags</div>
+        </div>
+        <div class="team blue">
+          <span class="leadtag">+13</span>
+          <div class="tname">Them<span class="delta">−39</span></div><div class="players">Dre &amp; Kim</div>
+          <div class="score">257</div>
+          <div class="bags"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+          <div class="baglabel">7 of 10 bags</div>
+        </div>
+      </section>
+      <section class="card next">
+        <div class="lbl">Hand 7</div>
+        <p>Kim deals · Them bid first</p>
+      </section>
+      <section class="history">
+        <div class="hrow head"><span>#</span><span>Us</span><span>Them</span></div>
+        <div class="hrow"><span>5</span><span><i>+61</i><b>193</b></span><span><i>+51</i><b>296</b></span></div>
+        <div class="hrow"><span>6</span><span><i>+51</i><b>244</b></span><span><i class="neg">−39</i><b>257</b></span></div>
+      </section>
+      <button class="cta">Enter bids</button>
+    </div>
+    <p class="caption">The name replaces "Spades" in the header on every screen during a game.</p>
+  </div>
+
+</div>
+</body>
+</html>
