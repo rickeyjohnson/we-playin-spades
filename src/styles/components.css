@@ -237,3 +237,4 @@
 .doc table { border-collapse: collapse; font-size: 15px; min-width: 100%; }
 .doc th, .doc td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; }
 .doc th { background: #e9e9ee; }
+.cta.sticky { position: sticky; bottom: calc(22px + var(--safe-bottom)); box-shadow: 0 0 0 10px var(--page); }

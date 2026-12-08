@@ -5,8 +5,9 @@ import { loadData, saveData } from '../store/storage.js';
 import { replay } from '../engine/game.js';
 import * as home from './screens/home.js';
 import * as setup from './screens/setup.js';
+import * as scoreboard from './screens/scoreboard.js';
 
-const SCREENS = { home, setup };
+const SCREENS = { home, setup, scoreboard };
 const SHEETS = {};
 
 const GLOBAL_ACTIONS = {
@@ -15,8 +16,10 @@ const GLOBAL_ACTIONS = {
   'close-sheet': (ctx) => ctx.set({ sheet: null }),
 };
 
-function bootScreen() {
-  return 'home';
+/** Open on the game in progress: its scoreboard, or its result if it just ended. */
+function bootScreen({ game, derived }) {
+  if (!game) return 'home';
+  return derived.status === 'over' ? 'gameover' : 'scoreboard';
 }
 
 export function mountApp(root, { storage = localStorage } = {}) {
