@@ -1,0 +1,39 @@
+/* Broadcast theme tokens (spec §7). */
+:root {
+  --page: #f3f3f5;
+  --ink: #0b0b0e;
+  --text-1: #50505c;
+  --text-2: #70707c;
+  --text-3: #8a8a96;
+  --line: #e2e2e8;
+  --red: #e1251b;
+  --blue: #1b4fd8;
+  --card-shadow: 0 1px 0 rgba(0, 0, 0, .05), 0 4px 14px rgba(0, 0, 0, .06);
+  --display: 'Anton', 'Impact', sans-serif;
+  --body: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--ink); -webkit-text-size-adjust: 100%; }
+body { background: var(--ink); color: var(--ink); font-family: var(--body); overflow-x: hidden; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button:disabled { cursor: default; }
+input { border: none; outline: none; background: none; }
+:focus-visible { outline: 3px solid #f5b300; outline-offset: 2px; }
+
+#app {
+  max-width: 430px;
+  margin: 0 auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--page);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.red { --c: var(--red); }
+.blue { --c: var(--blue); }
+.todo { padding: 40px 20px; font-size: 18px; color: var(--text-2); text-align: center; }
