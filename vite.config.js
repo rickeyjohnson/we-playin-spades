@@ -5,7 +5,7 @@ export default defineConfig({
   plugins: [
     VitePWA({
       registerType: 'autoUpdate',
-      workbox: { globPatterns: ['**/*.{js,css,html,woff,woff2,png,svg}'] },
+      workbox: { globPatterns: ['**/*.{js,css,html,woff,woff2,png,svg}'], globIgnores: ['**/og-image.png'] }, // the share card is for link previews, not offline play
       manifest: {
         name: "WE PLAYNIN' SPADES",
         short_name: "Playnin' Spades",

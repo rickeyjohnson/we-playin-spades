@@ -11,7 +11,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "e2e": "playwright test",
-    "e2e:pwa": "playwright test -c playwright.pwa.config.js"
+    "e2e:pwa": "playwright test -c playwright.pwa.config.js",
+    "images": "node scripts/images.mjs"
   },
   "keywords": [],
   "author": "",
@@ -24,7 +25,6 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
-    "@vite-pwa/assets-generator": "^2.0.0",
     "jsdom": "^31.0.1",
     "vite": "^8.4.2",
     "vite-plugin-pwa": "^2.0.0",

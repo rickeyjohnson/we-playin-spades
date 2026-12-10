@@ -35,3 +35,5 @@ npm run e2e:pwa     # offline test against a production build
 ## Deploy
 
 Every push to `main` builds the app and publishes it to GitHub Pages (`.github/workflows/pages.yml`).
+
+The link preview (share card, `public/og-image.png`) and the app icons (`public/pwa-*.png`, `apple-touch-icon-180x180.png`, `maskable-icon-512x512.png`) are drawn by `scripts/images.mjs`. After changing the logo, redraw them with `npm run images`. The browser-tab icon (`favicon.ico`, `icon.svg`) stays the plain spade.
