@@ -7,8 +7,9 @@ import * as home from './screens/home.js';
 import * as setup from './screens/setup.js';
 import * as scoreboard from './screens/scoreboard.js';
 import * as tricks from './screens/tricks.js';
+import * as bids from './screens/bids.js';
 
-const SCREENS = { home, setup, scoreboard, tricks };
+const SCREENS = { home, setup, scoreboard, tricks, bids };
 const SHEETS = {};
 
 const GLOBAL_ACTIONS = {
