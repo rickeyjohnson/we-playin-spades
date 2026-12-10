@@ -7,7 +7,7 @@ const meta = (attr, name) => html.match(new RegExp(`<meta ${attr}="${name}" cont
 
 it('index.html has the share card tags, with an absolute image address', () => {
   expect(meta('property', 'og:title')).toBe("WE PLAYIN' SPADES");
-  expect(meta('property', 'og:image')).toBe('https://rickeyjohnson.github.io/we-playnin-spades/og-image.png');
+  expect(meta('property', 'og:image')).toBe('https://rickeyjohnson.github.io/we-playin-spades/og-image.png');
   expect(meta('property', 'og:image:width')).toBe('1200');
   expect(meta('property', 'og:image:height')).toBe('630');
   expect(meta('name', 'twitter:card')).toBe('summary_large_image');

@@ -2,7 +2,7 @@
 
 A phone scorekeeper for Spades, built on *The Constitution of Spades* (the house rulebook, readable in the app).
 
-**Play it:** https://rickeyjohnson.github.io/we-playnin-spades/
+**Play it:** https://rickeyjohnson.github.io/we-playin-spades/
 
 Open it on your phone and use "Add to Home Screen". After the first visit it works offline, and games are saved on the phone.
 
