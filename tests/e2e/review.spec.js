@@ -43,7 +43,7 @@ test('#4 a renege flag on a past hand can be cleared by editing it', async ({ pa
   g = saveHand(addPenalty(lockBids(g, [team(5), team(4)]), { type: 'renege', team: 0 }), { tricks: [6, 7], nilResults: {} });
   await seed(page, dataWith(g));
   await expect(page.getByTestId('score-0')).toHaveText('70');
-  await page.getByTestId('row-2').click(); await page.getByTestId('lock').click();
+  await page.getByTestId('row-2').click(); await page.getByTestId('edit-2').click(); await page.getByTestId('lock').click();
   await page.getByTestId('edit-renege-0').click(); await page.getByTestId('save-hand').click();
   await expect(page.getByTestId('score-0')).toHaveText('121');
 });

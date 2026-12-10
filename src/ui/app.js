@@ -44,7 +44,8 @@ export function mountApp(root, { storage = localStorage } = {}) {
     saveData(data, storage);
   }
   function go(screen, form = {}) {
-    ui = { ...ui, screen, form, sheet: null, penaltyNote: null, toast: screen === 'scoreboard' ? ui.toast : null };
+    const stay = screen === 'scoreboard'; // the toast and the open hand belong to the scoreboard
+    ui = { ...ui, screen, form, sheet: null, penaltyNote: null, toast: stay ? ui.toast : null, openHand: stay ? ui.openHand : null };
     render();
   }
   function set(patch) {

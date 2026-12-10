@@ -6,7 +6,8 @@ import { scoreHand } from '../../engine/scoring.js';
 import { normalizeBid } from '../../engine/bids.js';
 import { replay } from '../../engine/game.js';
 import { saveHand, replaceHand } from '../../store/actions.js';
-import { lineLabel, toastText, signed, partners, teamName, playerName, bidSummary } from '../format.js';
+import { pointsBreakdown } from '../breakdown.js';
+import { toastText, signed, partners, teamName, playerName, bidSummary } from '../format.js';
 
 const clamp = (n) => Math.max(0, Math.min(13, n));
 
@@ -88,16 +89,6 @@ function teamBlock(game, hand, form, ev, t, editing) {
   </div>`;
 }
 
-function breakdown(game, ev) {
-  const col = (t) => {
-    const r = ev.result.teams[t];
-    const lines = r.lines.map((l) =>
-      `<div class="l"><span>${esc(lineLabel(l, game))}</span><span${l.points < 0 ? ' class="neg"' : ''}>${signed(l.points)}</span></div>`).join('');
-    return `<div class="t${t}"><div class="h"><small>${esc(teamName(game, t))}</small>${signed(r.points)}</div>${lines}</div>`;
-  };
-  return `<div class="card bd" data-testid="breakdown">${col(0)}${col(1)}</div>`;
-}
-
 export function render(ctx) {
   const { game, ui } = ctx;
   const hand = game && handInPlay(game, ui);
@@ -105,7 +96,7 @@ export function render(ctx) {
   const form = formOf(ui, hand);
   const ev = evaluate(game, hand, form);
   const notice = hand.bids
-    ? breakdown(game, ev)
+    ? pointsBreakdown(game, ev.result)
     : '<div class="card notice"><b>No bidding in hand 1</b>Each team scores 10 per trick. No bags, no sets.</div>';
   return `<div class="screen">
     ${ui.form.editing
