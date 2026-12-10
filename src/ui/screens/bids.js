@@ -14,15 +14,29 @@ const teamDefault = () => ({ mode: 'team', amount: 4, blind: false, nils: [] });
 const indDefault = (t) => ({ mode: 'individual', players: seatsOfTeam(t).map((seat) => ({ seat, amount: 2, blind: false, nil: false })) });
 const defaults = (mode) => ({ mode, bids: [0, 1].map((t) => (mode === 'team' ? teamDefault() : indDefault(t))), picker: null });
 
-/** Which hand is being bid, and who deals it. */
-export function handToBid(game, derived) {
-  return { number: derived.nextHand, dealer: derived.nextDealer };
+/** Which hand is being bid, and who deals it: the next hand, or a past hand being edited. */
+export function handToBid(game, derived, ui) {
+  const n = ui?.form?.editing;
+  if (n) {
+    const e = game.events.find((x) => x.type === 'hand' && x.number === n);
+    return { number: n, dealer: e.dealer, bids: e.bids };
+  }
+  return { number: derived.nextHand, dealer: derived.nextDealer, bids: null };
+}
+
+/** Form state from bids already recorded (editing a past hand). */
+function fromRecorded(bids) {
+  const copy = structuredClone(bids).map((b) => (b.mode === 'team' && b.amount === null ? { ...b, amount: 4 } : b));
+  return { mode: copy[0].mode, bids: copy, picker: null };
 }
 
 /** The form lives on ui.form.bids; it opens in the game's last-used mode. */
 function formOf(ui, game) {
-  if (!ui.form.bids) ui.form.bids = defaults(game.bidMode ?? 'team');
-  return ui.form.bids;
+  if (!ui.form.bidForm) {
+    const recorded = ui.form.editing && handToBid(game, null, ui).bids;
+    ui.form.bidForm = recorded ? fromRecorded(recorded) : defaults(game.bidMode ?? 'team');
+  }
+  return ui.form.bidForm;
 }
 
 /** The bids as they'd be locked (double nil → amount null). */
@@ -140,7 +154,7 @@ export function render(ctx) {
       <div class="pad"><div class="lbl sp"><span>Dealer bids first</span><span class="r">↻ clockwise</span></div>
         <div class="bidlist">${order.map((seat, i) => playerRow(game, form, seat, i, order, hand.dealer)).join('')}</div></div>`;
   return `<div class="screen">
-    ${header({ title: ui.form.title ?? `Hand ${hand.number} · Bids`, meta: `${esc(playerName(game, hand.dealer))} deals` })}
+    ${header({ title: ui.form.editing ? `Edit hand ${hand.number}` : `Hand ${hand.number} · Bids`, meta: `${esc(playerName(game, hand.dealer))} deals`, back: true })}
     <div class="modebar"><div class="mode">
       <button class="${form.mode === 'team' ? 'on' : ''}" data-action="mode" data-arg="team" data-testid="mode-team">Team</button>
       <button class="${form.mode === 'individual' ? 'on' : ''}" data-action="mode" data-arg="individual" data-testid="mode-individual">Individual</button>
@@ -149,7 +163,7 @@ export function render(ctx) {
     <div class="pad"><div class="check" data-testid="totals">${esc(totalText(game, form))}</div></div>
     ${badTeam >= 0 ? `<p class="err" data-testid="bid-error">${esc(teamName(game, badTeam))}: ${esc(checks[badTeam].error)}</p>` : ''}
     <div class="spacer"></div>
-    <button class="cta" data-action="lock" data-testid="lock"${badTeam >= 0 ? ' disabled' : ''}>Lock bids</button>
+    <button class="cta" data-action="lock" data-testid="lock"${badTeam >= 0 ? ' disabled' : ''}>${ui.form.editing ? 'Next' : 'Lock bids'}</button>
   </div>${form.picker ? pickerSheet(game, form, settings) : ''}`;
 }
 
@@ -164,9 +178,10 @@ const orderFor = (ctx) => biddingOrder(handToBid(ctx.game, ctx.derived, ctx.ui).
 const playerOf = (form, seat) => form.bids[teamOfSeat(seat)].players.find((x) => x.seat === seat);
 
 export const actions = {
+  back: (ctx) => ctx.go('scoreboard'),
   mode(ctx, el) {
     const mode = el.dataset.arg;
-    ctx.ui.form.bids = defaults(mode);
+    ctx.ui.form.bidForm = defaults(mode);
     if (ctx.game.bidMode !== mode) ctx.commit(setBidMode(ctx.game, mode));
     else ctx.set({});
   },
@@ -232,6 +247,7 @@ export const actions = {
     const form = formOf(ctx.ui, ctx.game);
     const bids = finalBids(form);
     if (!bids.every((b) => validateBid(b).ok)) return;
+    if (ctx.ui.form.editing) return ctx.go('tricks', { editing: ctx.ui.form.editing, bids: structuredClone(bids) });
     ctx.commit(lockBids(ctx.game, structuredClone(bids)));
     ctx.go('scoreboard');
   },

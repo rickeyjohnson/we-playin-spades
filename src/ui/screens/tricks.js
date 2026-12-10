@@ -5,14 +5,18 @@ import { esc, header, stepper, TEAM_CLASS } from '../components.js';
 import { scoreHand } from '../../engine/scoring.js';
 import { normalizeBid } from '../../engine/bids.js';
 import { replay } from '../../engine/game.js';
-import { saveHand } from '../../store/actions.js';
+import { saveHand, replaceHand } from '../../store/actions.js';
 import { lineLabel, toastText, signed, partners, teamName, playerName, bidSummary } from '../format.js';
 
 const clamp = (n) => Math.max(0, Math.min(13, n));
 
-/** The hand being entered: the draft. */
-export function handInPlay(game) {
-  return game.draft;
+/** The hand being entered: the draft, or a past hand being edited (ui.form.editing). */
+export function handInPlay(game, ui) {
+  const n = ui?.form?.editing;
+  if (!n) return game.draft;
+  const e = game.events.find((x) => x.type === 'hand' && x.number === n);
+  if (!e) return null;
+  return { number: e.number, dealer: e.dealer, bids: ui.form.bids ?? e.bids, renege: e.renege, tricks: e.tricks, nilResults: e.nilResults };
 }
 
 /** Bags each team carried into hand `number`. */
@@ -101,13 +105,15 @@ export function render(ctx) {
     ? breakdown(game, ev)
     : '<div class="card notice"><b>No bidding in hand 1</b>Each team scores 10 per trick. No bags, no sets.</div>';
   return `<div class="screen">
-    ${header({ title: `Hand ${hand.number} · Tricks`, flag: true, flagLabel: '⚑ Penalty' })}
+    ${ui.form.editing
+      ? header({ title: `Edit hand ${hand.number}`, back: true })
+      : header({ title: `Hand ${hand.number} · Tricks`, flag: true, flagLabel: '⚑ Penalty', back: true })}
     ${teamBlock(game, hand, form, ev, 0)}
     ${teamBlock(game, hand, form, ev, 1)}
     <div class="pad">${notice}</div>
     ${ev.error ? `<p class="err" data-testid="save-error">${ev.error}</p>` : ''}
     <div class="spacer"></div>
-    <button class="cta" data-action="save" data-testid="save-hand"${ev.error ? ' disabled' : ''}>Save hand</button>
+    <button class="cta" data-action="save" data-testid="save-hand"${ev.error ? ' disabled' : ''}>${ui.form.editing ? 'Save changes' : 'Save hand'}</button>
   </div>`;
 }
 
@@ -126,8 +132,10 @@ export const actions = {
     form.nilResults[seat] = value;
     ctx.set({});
   },
+  back: (ctx) => ctx.go('scoreboard'),
   save(ctx) {
     const { game } = ctx;
+    if (ctx.ui.form.editing) return saveEdit(ctx);
     const hand = game.draft;
     if (!hand) return; // already saved (double tap)
     const ev = evaluate(game, hand, formOf(ctx.ui, hand));
@@ -140,3 +148,16 @@ export const actions = {
     ctx.go(d.status === 'over' ? 'gameover' : 'scoreboard');
   },
 };
+
+/** Replace a past hand; replay recomputes every later hand and whether the game is over. */
+function saveEdit(ctx) {
+  const { game, ui } = ctx;
+  const hand = handInPlay(game, ui);
+  const ev = evaluate(game, hand, formOf(ui, hand));
+  if (ev.error) return;
+  const edited = replaceHand(game, hand.number, { bids: hand.bids, tricks: ui.form.tricks.tricks, nilResults: ev.nilResults, renege: hand.renege });
+  ctx.commit(edited);
+  const over = replay(edited).status === 'over';
+  if (!over) ctx.set({ toast: { text: `Hand ${hand.number} updated` } });
+  ctx.go(over ? 'gameover' : 'scoreboard');
+}

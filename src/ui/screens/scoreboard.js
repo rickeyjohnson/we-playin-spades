@@ -77,6 +77,10 @@ export function render({ game, derived: d, ui }) {
 
 export const actions = {
   main: (ctx) => ctx.go(ctx.game.draft ? 'tricks' : 'bids'),
+  edit(ctx, el) {
+    const n = Number(el.dataset.arg);
+    ctx.go(n === 1 ? 'tricks' : 'bids', { editing: n });
+  },
   'see-result': (ctx) => ctx.go('gameover'),
   undo(ctx) {
     const g = undo(ctx.game);
