@@ -34,7 +34,7 @@ export function replay(game) {
       rows.push({ kind: 'hand', number: ev.number, deltas, totals: [...totals], result });
 
       result.teams.forEach((r, t) => {
-        if (r.lines.some((l) => (l.kind === 'bid' || l.kind === 'blind') && !l.made)) sets[t] += 1;
+        if (r.lines.some((l) => ((l.kind === 'bid' || l.kind === 'blind') && !l.made) || (l.kind === 'renege' && l.points < 0))) sets[t] += 1;
         if (!bestHand || r.points > bestHand.points) bestHand = { team: t, points: r.points, number: ev.number };
       });
 

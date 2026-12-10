@@ -21,7 +21,7 @@ export function signed(n) {
 export function lineLabel(line, game) {
   switch (line.kind) {
     case 'hand1': return `Took ${line.tricks}`;
-    case 'renege': return "Renege · bid doesn't count";
+    case 'renege': return line.amount ? `Renege · set on ${line.amount}` : 'Renege';
     case 'boston': return 'Boston (blocked)';
     case 'ten': return line.blind ? 'Blind ten' : 'Ten';
     case 'blind': return `Blind ${line.amount} ${line.made ? 'made' : 'missed'}`;
@@ -45,6 +45,10 @@ export function toastText(result, game, number) {
   for (const t of [0, 1]) {
     const broken = result.teams[t].lines.find((l) => l.kind === 'nil' && !l.made);
     if (broken) return lineLabel({ ...broken, blind: !!broken.blind }, game);
+  }
+  for (const t of [0, 1]) {
+    const renege = result.teams[t].lines.find((l) => l.kind === 'renege');
+    if (renege) return `${teamName(game, t)} reneged${renege.points < 0 ? ' · set' : ''}`;
   }
   for (const t of [0, 1]) {
     if (result.teams[t].lines.some((l) => (l.kind === 'bid' || l.kind === 'blind') && !l.made)) return `${teamName(game, t)} got set`;

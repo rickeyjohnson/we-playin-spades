@@ -35,7 +35,7 @@ The table often tallies scores after the fact, so a renege is sometimes remember
 
 ### Renege on a saved hand
 - The ⚑ sheet's Renege row gets a hand picker `‹ Hand N ›`. It starts on the hand in play, or the last saved hand when none is in play, and steps back to hand 1.
-- Us/Them toggle the renege flag on the picked hand. On the hand in play the note says its bids don't score this hand; on a saved hand, "Already saved · scores after it update".
+- Us/Them toggle the renege flag on the picked hand. On the hand in play the note says that team is set this hand; on a saved hand, "Already saved · scores after it update".
 - If changing a saved hand ends the game (rare: fewer bags means no bag penalty later), the app goes to the final screen, as editing a hand already does.
 
 ### Hand points (option A)

@@ -47,7 +47,7 @@ export function render({ game, derived, ui }) {
           <div class="hpick"><button data-action="renege-hand" data-delta="-1" data-testid="pen-hand-prev" aria-label="Earlier hand"${r.n <= 1 ? ' disabled' : ''}>‹</button>
             <span data-testid="pen-hand">Hand ${r.n}</span>
             <button data-action="renege-hand" data-delta="1" data-testid="pen-hand-next" aria-label="Later hand"${r.n >= r.max ? ' disabled' : ''}>›</button></div>
-          <small data-testid="sheet-renege-note">${r.inPlay ? "That team's bids don't score this hand" : 'Already saved · scores after it update'}</small></div>
+          <small data-testid="sheet-renege-note">${r.inPlay ? "That team is set this hand" : 'Already saved · scores after it update'}</small></div>
         ${teamButtons(game, 'renege', 'pen-renege', { disabled: r.max < 1, on: r.flags })}</div>
       <div class="pen"><div class="tx"><b>Table talk</b><small>1st time warning, then −10</small></div>
         ${teamButtons(game, 'talk', 'pen-talk', { warned: derived.warned })}</div>
@@ -85,7 +85,7 @@ export const actions = {
     }
     const g = toggleHandRenege(ctx.game, r.n, team);
     ctx.commit(g);
-    if (replay(g).status === 'over') ctx.go('gameover'); // a renege cancels a negative hand too (8.2.4), so a later hand can now reach the target
+    if (replay(g).status === 'over') ctx.go('gameover'); // a renege can break a tie at the target, and clearing one can lift a team over it
     else ctx.set({ toast: null, renegeHand: r.n });
   },
   'end-ask': (ctx) => ctx.set({ confirmEnd: true }),

@@ -154,7 +154,7 @@ Design tokens:
 Score each team in the rulebook's order (7.10.1). Notation: **B** is the sum of the team's non-nil bids (0 for a double nil), **T** is the team's tricks, **N** is the nil value.
 
 0. **Hand 1:** +10·T, no bags, no set. T = 13 is a Boston (§9.7).
-1. **Renege:** if the team reneged, all of its bids and nils score **0** and it gains no bags. It cannot claim a Boston. The other team scores normally. *(Proposed, see §9.7.)*
+1. **Renege:** if the team reneged, it is **set**: its bid scores as missed (−10 per trick bid, −20 per blind trick, a Ten −100, a blind Ten −200), its nils count for nothing, and it gains no bags. It cannot claim a Boston. The other team scores normally. *(Decided 2026-12-09, see §9.7.)*
 2. **Boston** (T = 13, team did not renege):
    - If the other team bid **double nil** (necessarily made): the Boston team scores **+130** (flat, no bags) and the other team scores its two nils. The game continues.
    - Otherwise the Boston team **wins the game now**, whatever the score (7.7.4). The hand is recorded with normal scoring for the history.
@@ -210,7 +210,7 @@ Checked only after a hand is fully scored, including the bag penalty:
 | 16 | Us B=6, T=13; Them double nil | Us +130, Them +200, game continues |
 | 17 | Them bags 7; B=4, T=9 | +45, bags 12 → −100, bags 2 (net −55) |
 | 18 | Target 200, bags 3; B=4, T=12 | +48, bags 11 → one −40 → bags 7. The next hand applies another −40 even with no new bags |
-| 19 | Us reneged; B=5, T=8 | Us 0, no bags; Them scored normally |
+| 19 | Us reneged; B=5, T=8 | Us −50 (set), no bags; Them scored normally |
 | 20 | Target 300, nil broken | −50; bag limit 6, penalty −60 |
 | 21 | After a hand, Us 558 and Them 510 / both 520 | Us win / keep playing |
 | 22 | Table talk ×2 for Us | Warning, then −10 |
@@ -223,7 +223,7 @@ Checked only after a hand is fully scored, including the bag penalty:
 | One partner blind, team takes more than its bid | Blind part −20 per trick, partner's part scored as a regular bid, **extra tricks count as bags** | User |
 | Double nil, team takes tricks | Those tricks are **not bags** and score nothing | User |
 | Boston in hand 1 | **Wins the game** | User |
-| Renege penalty (8.2.4 says "score nothing", Appendix A says −10B) | **0 for the hand, no bags** (the clause is the actual rule; the appendix is only a summary) | Claude's proposal, waiting for confirmation |
+| Renege penalty (8.2.4 says "score nothing", Appendix A says −10B) | **Set: S = −10B (−20 per blind trick), nils count for nothing, no bags.** Hand 1 has no bid, so a renege there scores 0 | Decided by the user 2026-12-09: "renege = being set" (Appendix A). Clause 8.2.4's wording still says otherwise |
 | One partner blind, team takes fewer than its bid | Blind part −20 per trick, partner's part set (−10 per trick) | Claude's call |
 | Both partners blind and miss | No bags, per 7.8.6 | Claude's call |
 

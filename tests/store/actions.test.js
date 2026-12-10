@@ -81,7 +81,7 @@ it('toggle renege on a saved hand rescores; toggling again restores', () => {
   const g = twoHands();
   const r = A.toggleHandRenege(g, 2, 0);
   expect(r.events[1].renege).toEqual([true, false]);
-  expect(replay(r).totals).toEqual([70, 103]);
+  expect(replay(r).totals).toEqual([20, 103]);  // hand 2's +51 becomes −50: set on 5
   expect(replay(A.toggleHandRenege(r, 2, 0)).totals).toEqual([121, 103]);
   expect(A.toggleHandRenege(g, 9, 0)).toBe(g);
 });

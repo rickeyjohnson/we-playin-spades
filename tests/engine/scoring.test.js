@@ -28,7 +28,12 @@ it.each([ // [name, bids, tricks, opts, team, points, bagsAfter]
   ['#17 bag penalty', [F, team(4)], [4, 9], { bagsBefore: [0, 7] }, 1, -55, 2],
   ['#18 low target', [team(4), F], [12, 1], { target: 200, bagsBefore: [3, 0] }, 0, 8, 7],
   ['#18 penalty next hand', [team(4), F], [4, 9], { target: 200, bagsBefore: [7, 0] }, 0, 0, 3],
-  ['#19 renege scores 0', [team(5), F], [8, 5], { renege: [true, false] }, 0, 0, 0],
+  ['#19 renege = set (Appendix A: S = −10B), no bags', [team(5), F], [8, 5], { renege: [true, false] }, 0, -50, 0],
+  ['renege on a blind bid = blind missed', [team(6, { blind: true }), F], [6, 7], { renege: [true, false] }, 0, -120, 0],
+  ['renege on one blind, one not', [ind(p(0, 3, { blind: true }), p(2, 2)), F], [5, 8], { renege: [true, false] }, 0, -80, 0],
+  ['renege on a Ten = set on 10', [team(10), F], [10, 3], { renege: [true, false] }, 0, -100, 0],
+  ['renege with a nil: the bid is set, the nil counts for nothing', [F, team(6, { nils: [nil(3)] })], [6, 7], { renege: [false, true], nilResults: K }, 1, -60, 0],
+  ['renege on a double nil scores 0', [F, team(null, { nils: [nil(1), nil(3)] })], [13, 0], { renege: [false, true], nilResults: { 1: 'made', 3: 'made' } }, 1, 0, 0],
   ['#19 other side normal', [team(5), F], [8, 5], { renege: [true, false] }, 1, 41, 1],
   ['#20 target 300 nil', [F, team(4, { nils: [nil(3)] })], [8, 5], { target: 300, nilResults: KB }, 1, -9, 1],
   ['hand-1 renege scores 0 (spec §12)', null, [7, 6], { number: 1, renege: [true, false] }, 0, 0, 0],
@@ -49,6 +54,9 @@ it('single opposing nil or own nil does not block Boston', () => {
   expect(s([team(6), team(4, { nils: [nil(3)] })], [13, 0], { nilResults: K }).boston).toEqual({ team: 0, blocked: false });
   expect(s([F, team(5, { nils: [nil(3)] })], [0, 13], { nilResults: K }).boston).toEqual({ team: 1, blocked: false });
 });
+it('renege line', () => expect(s([team(5), F], [8, 5], { renege: [true, false], bagsBefore: [9, 0] }).teams[0].lines).toEqual([
+  { kind: 'renege', amount: 5, points: -50 },
+]));
 it('reneging team cannot Boston', () => expect(s([team(5), F], [13, 0], { renege: [true, false] }).boston).toBeNull());
 it('lines', () => expect(s([F, team(6, { nils: [nil(3)] })], [6, 7], { nilResults: KB }).teams[1].lines).toEqual([
   { kind: 'bid', amount: 6, made: true, points: 60 },

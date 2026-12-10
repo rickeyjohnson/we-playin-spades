@@ -64,8 +64,9 @@ export function scoreHand(hand, ctx) {
     const lines = [];
     let added = 0;
 
-    if (hand.renege[t]) {
-      lines.push(line('renege', { points: 0 }));
+    if (hand.renege[t]) { // renege = set (Appendix A, S = −10B): every bid scores as missed; nils and bags count for nothing
+      if (handOne) lines.push(line('renege', { points: 0 })); // hand 1 has no bid to be set on
+      else lines.push(line('renege', { amount: norm[t].B, points: bidLines(norm[t], 0).lines.reduce((sum, l) => sum + l.points, 0) }));
     } else if (handOne) {
       lines.push(line('hand1', { tricks: T, points: 10 * T }));
     } else if (boston?.team === t && boston.blocked) {

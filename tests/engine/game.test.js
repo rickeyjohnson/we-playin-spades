@@ -37,3 +37,7 @@ it('reaching the target ends; stats', () => {
   expect(d).toMatchObject({ status: 'over', winner: 0, endedBy: 'target', totals: [290, 0] });
   expect(d.stats.sets).toEqual([0, 1]); expect(d.stats.bestHand).toEqual({ team: 0, points: 200, number: 2 });
 });
+it('a renege counts in the set stat when it costs points', () => {
+  const d = replay(G([H(1, null, [7, 6], { renege: [true, false] }), H(2, [team(5), team(4)], [8, 5], { renege: [false, true] })]));
+  expect(d.totals).toEqual([53, 20]); expect(d.stats.sets).toEqual([0, 1]);   // hand 1 renege scores 0, not a set
+});
