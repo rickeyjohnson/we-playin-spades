@@ -7,3 +7,6 @@ export async function seed(page, data) {          // seeds once (not an init scr
   await page.evaluate(d => localStorage.setItem('wps:v1', JSON.stringify(d)), data);
   await page.reload();
 }
+// A person looks at a new screen before tapping the same spot again; the app drops a second tap
+// there within 300 ms (a double tap), so tests that do this pause first.
+export const look = (page) => page.waitForTimeout(400);

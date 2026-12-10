@@ -17,9 +17,12 @@ const SHEETS = { penalties };
 
 const GLOBAL_ACTIONS = {
   home: (ctx) => ctx.go('home'),
-  penalties: (ctx) => ctx.set({ sheet: 'penalties' }),
+  penalties: (ctx) => ctx.set({ sheet: 'penalties', penaltyNote: null }),
   'close-sheet': (ctx) => ctx.set({ sheet: null }),
 };
+
+const DOUBLE_TAP_MS = 300;
+const actionKey = (el) => (el ? `${el.dataset.action}|${el.dataset.arg ?? ''}` : '');
 
 /** Open on the game in progress: its scoreboard, or its result if it just ended. */
 function bootScreen({ game, derived }) {
@@ -41,7 +44,7 @@ export function mountApp(root, { storage = localStorage } = {}) {
     saveData(data, storage);
   }
   function go(screen, form = {}) {
-    ui = { ...ui, screen, form, sheet: null, toast: screen === 'scoreboard' ? ui.toast : null };
+    ui = { ...ui, screen, form, sheet: null, penaltyNote: null, toast: screen === 'scoreboard' ? ui.toast : null };
     render();
   }
   function set(patch) {
@@ -74,13 +77,24 @@ export function mountApp(root, { storage = localStorage } = {}) {
     return sheet?.actions?.[name] ?? SCREENS[ui.screen]?.actions?.[name] ?? GLOBAL_ACTIONS[name];
   }
 
+  // A quick double tap sends two clicks. When the first one puts a different button under the
+  // finger (Start → Save hand, Save → Undo last hand, Done → Lock bids), the second is dropped.
+  let guard = null;
   root.addEventListener('click', (e) => {
     const el = e.target.closest('[data-action]');
     if (!el || !root.contains(el) || el.disabled) return;
     const fn = handlerFor(el.dataset.action);
     if (!fn) return;
     e.preventDefault();
+    const tap = e.detail > 0; // a pointer tap, not a keyboard activation
+    if (tap && guard && e.timeStamp - guard.t < DOUBLE_TAP_MS && Math.hypot(e.clientX - guard.x, e.clientY - guard.y) < 30) {
+      guard = null;
+      return;
+    }
+    const before = actionKey(el);
     fn(ctx(), el);
+    const under = tap ? root.ownerDocument.elementFromPoint?.(e.clientX, e.clientY)?.closest('[data-action]') : null;
+    guard = tap && actionKey(under) !== before ? { t: e.timeStamp, x: e.clientX, y: e.clientY } : null;
   });
   root.addEventListener('input', (e) => {
     const el = e.target.closest('[data-input]');

@@ -34,3 +34,26 @@ it('replaceHand and rematch', () => {
   expect(replay(A.replaceHand(g1, 1, { bids: null, tricks: [8, 5], nilResults: {}, renege: [false, false] })).totals).toEqual([80, 50]);
   expect(A.rematchSetup(g1)).toEqual(setup);
 });
+it('undo on a finished game takes back the hand that ended it, and anything hidden after it (review #2)', () => {
+  let g = A.saveHand(A.startGame(setup, { id: 'h' }), { tricks: [7, 6], nilResults: {} });
+  g = A.saveHand(A.lockBids(g, [team(5), team(4)]), { tricks: [5, 8], nilResults: {} });
+  g = A.saveHand(A.lockBids(g, [team(5), team(4)]), { tricks: [5, 8], nilResults: {} });
+  g = A.addPenalty(g, { type: 'falseRenege', team: 1 });
+  const edited = A.replaceHand(g, 2, { bids: [team(5), team(4)], tricks: [13, 0], nilResults: {}, renege: [false, false] });   // Boston in hand 2
+  expect(replay(edited).status).toBe('over');
+  const u = A.undo(edited);
+  expect(u.events).toHaveLength(1); expect(u.draft).toMatchObject({ number: 2, tricks: [13, 0] });
+  expect(replay(u)).toMatchObject({ status: 'active', lastHand: 1 });
+});
+it('undoPenalty takes back only a penalty that is the last event (review #3)', () => {
+  const g1 = A.saveHand(g0, { tricks: [7, 6], nilResults: {} });
+  expect(A.undoPenalty(A.addPenalty(g1, { type: 'falseRenege', team: 0 }))).toEqual(g1);
+  expect(A.undoPenalty(g1)).toBe(g1);
+});
+it('a new game gets an id where crypto.randomUUID is missing, as on a plain-http address (review #6)', () => {
+  Object.defineProperty(crypto, 'randomUUID', { value: undefined, configurable: true });
+  try {
+    const a = A.startGame(setup), b = A.startGame(setup);
+    expect(a.id).toMatch(/^[0-9a-f]{32}$/); expect(a.id).not.toBe(b.id);
+  } finally { delete crypto.randomUUID; }
+});

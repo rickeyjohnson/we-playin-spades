@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { seed, dataWith, startGame, saveHand, lockBids, team, SETUP } from './helpers.js';
+import { seed, dataWith, startGame, saveHand, lockBids, team, SETUP, look } from './helpers.js';
 
 test('table talk warning then −10, false call −30, redeal', async ({ page }) => {
   const g = lockBids(saveHand(startGame(SETUP, { id: 'g' }), { tricks: [7, 6], nilResults: {} }), [team(5), team(6)]);
@@ -15,6 +15,6 @@ test('renege zeroes that team', async ({ page }) => {
   const g = lockBids(saveHand(startGame(SETUP, { id: 'g' }), { tricks: [7, 6], nilResults: {} }), [team(5), team(4)]);
   await seed(page, dataWith(g)); await page.goto('/'); await page.getByTestId('main-cta').click();
   await page.getByText('⚑').click(); await page.getByTestId('pen-renege-0').click(); await page.getByTestId('pen-done').click();
-  await expect(page.getByTestId('points-0')).toContainText('0'); await page.getByTestId('save-hand').click();
+  await expect(page.getByTestId('points-0')).toContainText('0'); await look(page); await page.getByTestId('save-hand').click();
   await expect(page.getByTestId('score-0')).toHaveText('70');
 });

@@ -16,7 +16,7 @@ export function handInPlay(game, ui) {
   if (!n) return game.draft;
   const e = game.events.find((x) => x.type === 'hand' && x.number === n);
   if (!e) return null;
-  return { number: e.number, dealer: e.dealer, bids: ui.form.bids ?? e.bids, renege: e.renege, tricks: e.tricks, nilResults: e.nilResults };
+  return { number: e.number, dealer: e.dealer, bids: ui.form.bids ?? e.bids, renege: ui.form.renege ?? e.renege, tricks: e.tricks, nilResults: e.nilResults };
 }
 
 /** Bags each team carried into hand `number`. */
@@ -61,11 +61,14 @@ export function evaluate(game, hand, form) {
   return { norms, nilResults, result, error };
 }
 
-function teamBlock(game, hand, form, ev, t) {
+function teamBlock(game, hand, form, ev, t, editing) {
   const n = ev.norms[t];
   const T = form.tricks[t];
   const sub = hand.bids ? `bid ${bidSummary(game, hand.bids[t])}` : partners(game, t);
-  const renege = hand.renege[t] ? '<i class="tag" data-testid="renege-tag">Renege</i>' : '';
+  const renege = hand.renege[t] && !editing ? '<i class="tag" data-testid="renege-tag">Renege</i>' : '';
+  const renegeChip = editing // a past hand's renege flag is corrected here; the ⚑ sheet is for the hand in play
+    ? `<div class="chips"><button class="chip${hand.renege[t] ? ' on' : ''}" data-action="renege" data-arg="${t}"
+        data-testid="edit-renege-${t}" aria-pressed="${hand.renege[t]}">Renege</button></div>` : '';
   const boston = ev.result.boston?.team === t
     ? `<div class="bostonbar" data-testid="boston">${ev.result.boston.blocked ? 'Boston, but blocked' : 'Boston'}</div>` : '';
   const nils = (n?.nils ?? []).map((x) => {
@@ -80,7 +83,7 @@ function teamBlock(game, hand, form, ev, t) {
   return `<div class="tk ${TEAM_CLASS[t]}">
     <div class="tkhead"><span>${esc(teamName(game, t))} took${renege}</span><small>${esc(sub)}</small></div>
     ${stepper({ value: T, min: 0, max: 13, action: 'tricks', arg: t, id: String(t), valueId: `tricks-${t}` })}
-    ${boston}${nils}
+    ${boston}${nils}${renegeChip}
     <div class="tknote" data-testid="points-${t}">${form.auto === t ? 'Filled in · ' : ''}${signed(points)}</div>
   </div>`;
 }
@@ -108,8 +111,8 @@ export function render(ctx) {
     ${ui.form.editing
       ? header({ title: `Edit hand ${hand.number}`, back: true })
       : header({ title: `Hand ${hand.number} · Tricks`, flag: true, flagLabel: '⚑ Penalty', back: true })}
-    ${teamBlock(game, hand, form, ev, 0)}
-    ${teamBlock(game, hand, form, ev, 1)}
+    ${teamBlock(game, hand, form, ev, 0, !!ui.form.editing)}
+    ${teamBlock(game, hand, form, ev, 1, !!ui.form.editing)}
     <div class="pad">${notice}</div>
     ${ev.error ? `<p class="err" data-testid="save-error">${ev.error}</p>` : ''}
     <div class="spacer"></div>
@@ -132,6 +135,12 @@ export const actions = {
     form.nilResults[seat] = value;
     ctx.set({});
   },
+  renege(ctx, el) {
+    const hand = handInPlay(ctx.game, ctx.ui);
+    const t = Number(el.dataset.arg);
+    ctx.ui.form.renege = hand.renege.map((v, i) => (i === t ? !v : v));
+    ctx.set({});
+  },
   back: (ctx) => ctx.go('scoreboard'),
   save(ctx) {
     const { game } = ctx;
@@ -144,7 +153,7 @@ export const actions = {
     ctx.commit(saved);
     const d = replay(saved);
     const row = d.rows.find((r) => r.kind === 'hand' && r.number === hand.number);
-    ctx.set({ toast: { text: toastText(row.result, saved, hand.number), undo: true } });
+    ctx.set({ toast: row ? { text: toastText(row.result, saved, hand.number), undo: true } : null });
     ctx.go(d.status === 'over' ? 'gameover' : 'scoreboard');
   },
 };

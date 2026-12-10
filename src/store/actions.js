@@ -5,8 +5,15 @@ import { validateBid } from '../engine/bids.js';
 
 const NO_RENEGE = () => [false, false];
 
+/** A random id. crypto.randomUUID exists only on HTTPS and localhost; a phone on the
+ *  dev server's plain-http LAN address still has getRandomValues. */
+function newId() {
+  if (globalThis.crypto?.randomUUID) return crypto.randomUUID();
+  return [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 /** A new game, waiting on hand 1 (no bidding), dealt by the first dealer. */
-export function startGame(setup, { id = crypto.randomUUID(), now = Date.now() } = {}) {
+export function startGame(setup, { id = newId(), now = Date.now() } = {}) {
   return {
     version: 1,
     id,
@@ -40,11 +47,17 @@ export function saveHand(game, { tricks, nilResults }) {
   return { ...game, events: [...game.events, event], draft: null };
 }
 
-/** Take back the last event. A hand comes back as the hand in play, with its tricks filled in. */
+/** Take back the last event. A hand comes back as the hand in play, with its tricks filled in.
+ *  On a finished game that is the hand that ended it: an edit can end a game early, and the
+ *  events stored after that hand (never shown, since replay stops at the end) go with it. */
 export function undo(game) {
-  const last = game.events.at(-1);
+  const d = replay(game);
+  const kept = d.status === 'over'
+    ? game.events.slice(0, game.events.findIndex((e) => e.type === 'hand' && e.number === d.lastHand) + 1)
+    : game.events;
+  const last = kept.at(-1);
   if (!last) return game;
-  const events = game.events.slice(0, -1);
+  const events = kept.slice(0, -1);
   if (last.type !== 'hand') return { ...game, events };
   const { number, dealer, bids, renege, tricks, nilResults } = last;
   return { ...game, events, draft: { number, dealer, bids, renege: [...renege], tricks: [...tricks], nilResults: { ...nilResults } } };
@@ -66,6 +79,13 @@ export function addPenalty(game, { type, team }) {
     return { ...game, draft: { ...game.draft, renege } };
   }
   return { ...game, events: [...game.events, { type, team, afterHand: replay(game).lastHand }] };
+}
+
+/** Take back a table-talk or false-renege penalty, if it is the last event; otherwise nothing changes. */
+export function undoPenalty(game) {
+  const last = game.events.at(-1);
+  if (!last || (last.type !== 'tableTalk' && last.type !== 'falseRenege')) return game;
+  return { ...game, events: game.events.slice(0, -1) };
 }
 
 /** Edit a past hand; replay recomputes everything after it. */

@@ -239,3 +239,13 @@
 .doc th { background: #e9e9ee; }
 .cta.sticky { position: sticky; bottom: calc(22px + var(--safe-bottom)); box-shadow: 0 0 0 10px var(--page); }
 .badge, .tag, .tbtn .w { font-style: normal; }
+
+/* Review fixes: penalty undo note, end-the-game confirm */
+.pennote { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 6px 6px 14px; margin: 0 0 10px; font-weight: 700; }
+.pennote button { min-height: 44px; padding: 0 16px; border-radius: 10px; background: var(--ink); color: #fff; font-family: var(--display); letter-spacing: .06em; text-transform: uppercase; }
+.card.confirm { padding: 14px 16px; }
+.confirm b { display: block; font-family: var(--display); font-weight: 400; font-size: 24px; text-transform: uppercase; }
+.confirm small { display: block; color: var(--text-1); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 12px; margin-top: 2px; }
+.confirm p { margin: 10px 0 0; }
+.sheet .cta.tight { margin-bottom: 10px; }
+.sheet .cta.alt { margin-top: 0; background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }

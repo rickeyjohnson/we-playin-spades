@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { seed, dataWith, startGame, saveHand, SETUP } from './helpers.js';
+import { seed, dataWith, startGame, saveHand, SETUP, look } from './helpers.js';
 
 const afterHand1 = () => saveHand(startGame(SETUP, { id: 'g' }), { tricks: [7, 6], nilResults: {} });
 test('team mode: board floor, ten badge, nil picker, lock', async ({ page }) => {
@@ -10,7 +10,7 @@ test('team mode: board floor, ten badge, nil picker, lock', async ({ page }) => 
   await expect(page.getByTestId('badge-0')).toHaveText('Ten');
   await page.getByTestId('nil-1').click(); await page.getByTestId('pick-3').click(); await page.getByTestId('pick-done').click();
   await expect(page.getByTestId('nilpill-3')).toContainText('Kim');
-  await page.getByTestId('lock').click();
+  await look(page); await page.getByTestId('lock').click();
   await expect(page.getByTestId('main-cta')).toHaveText('Enter tricks');
 });
 test('reload mid-hand keeps the locked bids (Review Focus 1)', async ({ page }) => {

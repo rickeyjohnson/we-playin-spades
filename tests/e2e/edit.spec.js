@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { seed, dataWith, startGame, saveHand, lockBids, team, SETUP } from './helpers.js';
+import { seed, dataWith, startGame, saveHand, lockBids, team, SETUP, look } from './helpers.js';
 
 test('fix hand 1 from history', async ({ page }) => {
   await seed(page, dataWith(saveHand(startGame(SETUP, { id: 'g' }), { tricks: [7, 6], nilResults: {} }))); await page.goto('/');
@@ -14,6 +14,6 @@ test('fix a later hand: bids then tricks', async ({ page }) => {
   await expect(page.getByTestId('bid-0')).toHaveText('5');
   await page.getByTestId('inc-bid-1').click(); await page.getByTestId('lock').click();   // Them bid 5 instead of 4
   await expect(page.getByTestId('tricks-1')).toHaveText('7');
-  await page.getByTestId('save-hand').click();
+  await look(page); await page.getByTestId('save-hand').click();
   await expect(page.getByTestId('score-1')).toHaveText('112');   // 60 + 52
 });

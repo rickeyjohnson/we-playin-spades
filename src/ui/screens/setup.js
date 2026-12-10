@@ -1,6 +1,7 @@
 // "Seat the table": four names around a table drawing, first dealer, team names, target (spec §8.2).
 
-import { esc, header, TEAM_CLASS } from '../components.js';
+import { esc, header, sheet, TEAM_CLASS } from '../components.js';
+import { num, teamName } from '../format.js';
 import { TARGETS, DEFAULT_TARGET, targetSettings } from '../../engine/rules.js';
 import { startGame } from '../../store/actions.js';
 
@@ -32,7 +33,19 @@ export function derivedText(target) {
   return `Nil ±${s.nil} · ${s.bagLimit} bags = −${Math.abs(s.bagPenalty)}`;
 }
 
-export function render({ ui }) {
+/** Starting a new game replaces the one in progress, so ask first. */
+function confirmEnd({ game, derived }) {
+  const score = [0, 1].map((t) => `${esc(teamName(game, t))} ${num(derived.totals[t])}`).join(' \u2013 ');
+  return sheet(`<div class="headline">End the game in progress?</div>
+    <div class="card confirm" data-testid="confirm-end"><b>${score}</b>
+      <small>Hand ${derived.nextHand} next \u00b7 to ${game.target}</small>
+      <p>A new game takes its place. You won't be able to go back to this one.</p></div>
+    <button class="cta tight" data-action="start-anyway" data-testid="start-anyway">Start new game</button>
+    <button class="cta alt" data-action="keep-playing" data-testid="keep-playing">Keep playing</button>`);
+}
+
+export function render(ctx) {
+  const { ui } = ctx;
   const f = formOf(ui);
   const seats = f.seats.map((name, i) => `
     <div class="seat ${TEAM_CLASS[i % 2]} ${SEAT_POS[i]}">
@@ -63,7 +76,7 @@ export function render({ ui }) {
     </div>
     <div class="spacer"></div>
     <button class="cta" data-action="start" data-testid="start"${ready(f) ? '' : ' disabled'}>Start game</button>
-  </div>`;
+  </div>${f.confirmEnd ? confirmEnd(ctx) : ''}`;
 }
 
 export const actions = {
@@ -90,13 +103,27 @@ export const actions = {
   start(ctx) {
     const f = formOf(ctx.ui);
     if (!ready(f)) return;
-    const game = startGame({
-      seats: f.seats.map((s) => s.trim()),
-      teamNames: f.teamNames.map((n, t) => n.trim() || DEFAULT_TEAMS[t]),
-      target: f.target,
-      firstDealer: f.firstDealer,
-    });
-    ctx.openGame(game);
-    ctx.go('tricks');
+    if (ctx.game && ctx.derived.status === 'active') {
+      f.confirmEnd = true;
+      return ctx.set({});
+    }
+    begin(ctx, f);
+  },
+  'start-anyway': (ctx) => begin(ctx, formOf(ctx.ui)),
+  'keep-playing': (ctx) => ctx.go('scoreboard'),
+  'close-sheet'(ctx) {
+    formOf(ctx.ui).confirmEnd = false;
+    ctx.set({});
   },
 };
+
+function begin(ctx, f) {
+  const game = startGame({
+    seats: f.seats.map((s) => s.trim()),
+    teamNames: f.teamNames.map((n, t) => n.trim() || DEFAULT_TEAMS[t]),
+    target: f.target,
+    firstDealer: f.firstDealer,
+  });
+  ctx.openGame(game);
+  ctx.go('tricks');
+}
