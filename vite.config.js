@@ -9,10 +9,9 @@ export default defineConfig({
       manifest: {
         name: "WE PLAYNIN' SPADES",
         short_name: "Playnin' Spades",
-        display: 'standalone',
-        start_url: '/',
-        theme_color: '#0b0b0e',
-        background_color: '#0b0b0e',
+        display: 'standalone', // start_url and scope default to Vite's base, so a sub-path deploy works
+        theme_color: '#050507',
+        background_color: '#050507',
         icons: [
           { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
