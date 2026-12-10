@@ -3,7 +3,7 @@ import { seed, dataWith, startGame, saveHand, SETUP } from './helpers.js';
 
 test('home shows the name and actions', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByText("PLAYNIN'")).toBeVisible();
+  await expect(page.getByText("PLAYIN'")).toBeVisible();
   await expect(page.getByText('Keep score. Settle arguments.')).toBeVisible();
   await expect(page.getByTestId('continue')).toHaveCount(0);
   await page.getByTestId('new-game').click();

@@ -3,12 +3,12 @@
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
 
-export const APP_NAME = "WE PLAYNIN' SPADES";
+export const APP_NAME = "WE PLAYIN' SPADES";
 export const TEAM_CLASS = ['red', 'blue'];
 
-/** Black header bar. The default title is the logo: PLAYNIN' on red, SPADES on blue, as on Home. */
+/** Black header bar. The default title is the logo: PLAYIN' on red, SPADES on blue, as on Home. */
 export function header({ title = APP_NAME, meta = '', flag = false, flagLabel = '⚑', back = false } = {}) {
-  const t = title === APP_NAME ? `We<b class="p">Playnin'</b><b class="s">Spades</b>` : esc(title);
+  const t = title === APP_NAME ? `We<b class="p">Playin'</b><b class="s">Spades</b>` : esc(title);
   const backBtn = back ? '<button class="back" data-action="back" data-testid="back" aria-label="Back">←</button>' : '';
   const flagBtn = flag
     ? `<button class="flag${flagLabel === '⚑' ? '' : ' wide'}" data-action="penalties" aria-label="Penalties">${esc(flagLabel)}</button>`

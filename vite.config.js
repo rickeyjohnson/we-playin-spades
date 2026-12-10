@@ -7,8 +7,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       workbox: { globPatterns: ['**/*.{js,css,html,woff,woff2,png,svg}'], globIgnores: ['**/og-image.png'] }, // the share card is for link previews, not offline play
       manifest: {
-        name: "WE PLAYNIN' SPADES",
-        short_name: "Playnin' Spades",
+        name: "WE PLAYIN' SPADES",
+        short_name: "Playin' Spades",
         display: 'standalone', // start_url and scope default to Vite's base, so a sub-path deploy works
         theme_color: '#050507',
         background_color: '#050507',

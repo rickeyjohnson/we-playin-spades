@@ -25,7 +25,7 @@ h1 span { display: block; }
 ${css}
 </style>
 <svg viewBox="116 84 280 300"><path d="${SPADE}"/></svg>
-<h1><span class="w1">We</span><span class="w2">Playnin'</span><span class="w3">Spades</span></h1>`;
+<h1><span class="w1">We</span><span class="w2">Playin'</span><span class="w3">Spades</span></h1>`;
 
 const glow = (x) => `background: radial-gradient(120% 140% at ${x} 45%, #1c1c24 0%, #121217 45%, #050507 100%);`;
 

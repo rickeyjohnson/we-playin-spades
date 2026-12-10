@@ -6,7 +6,7 @@ const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
 const meta = (attr, name) => html.match(new RegExp(`<meta ${attr}="${name}" content="([^"]*)"`))?.[1];
 
 it('index.html has the share card tags, with an absolute image address', () => {
-  expect(meta('property', 'og:title')).toBe("WE PLAYNIN' SPADES");
+  expect(meta('property', 'og:title')).toBe("WE PLAYIN' SPADES");
   expect(meta('property', 'og:image')).toBe('https://rickeyjohnson.github.io/we-playnin-spades/og-image.png');
   expect(meta('property', 'og:image:width')).toBe('1200');
   expect(meta('property', 'og:image:height')).toBe('630');

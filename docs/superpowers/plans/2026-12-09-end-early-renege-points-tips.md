@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- App name exactly "WE PLAYNIN' SPADES". Negatives use U+2212 (`num`/`signed` in `format.js`).
+- App name exactly "WE PLAYIN' SPADES". Negatives use U+2212 (`num`/`signed` in `format.js`).
 - All user text goes through `esc()`.
 - Tips live under localStorage key `wps:tips`, never inside `wps:v1`.
 - Tips use `pointer-events: none` and are never shown while a sheet is open.

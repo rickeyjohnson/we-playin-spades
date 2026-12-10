@@ -19,7 +19,7 @@ export function render({ data, game, derived }) {
   return `<div class="screen home">
     <div class="logo">
       <div class="suit" aria-hidden="true">♠</div>
-      <h1><span class="w w1">We</span><span class="w w2">Playnin'</span><span class="w w3">Spades</span></h1>
+      <h1><span class="w w1">We</span><span class="w w2">Playin'</span><span class="w w3">Spades</span></h1>
       <div class="tagline">Keep score. Settle arguments.</div>
     </div>
     <div class="homesheet">

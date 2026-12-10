@@ -27,5 +27,5 @@ test('the scoreboard header shows the logo with red and blue blocks', async ({ p
   await seed(page, oneHand());
   const bg = (sel) => page.locator(sel).evaluate((e) => getComputedStyle(e).backgroundColor);
   expect(await bg('.hdr .t .p')).toBe('rgb(238, 59, 43)'); expect(await bg('.hdr .t .s')).toBe('rgb(51, 109, 255)');
-  await expect(page.getByTestId('header-title')).toHaveText("WePlaynin'Spades");
+  await expect(page.getByTestId('header-title')).toHaveText("WePlayin'Spades");
 });

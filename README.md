@@ -1,4 +1,4 @@
-# WE PLAYNIN' SPADES
+# WE PLAYIN' SPADES
 
 A phone scorekeeper for Spades, built on *The Constitution of Spades* (the house rulebook, readable in the app).
 

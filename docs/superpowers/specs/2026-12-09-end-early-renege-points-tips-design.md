@@ -12,7 +12,7 @@ The table often tallies scores after the fact, so a renege is sometimes remember
 2. **Renege on a saved hand.** From the ⚑ sheet, any saved hand can be marked (or unmarked) as reneged by either team; every later score updates.
 3. **Hand points.** Tapping a hand in the scoreboard history shows how each team's points for that hand add up, item by item.
 4. **First-game tips.** Two short tips, each shown once per phone: "Tap a hand to see the points" and "Tap to call a renege".
-5. **Header logo.** The in-game header shows the logo like the home screen: PLAYNIN' on red, SPADES on blue.
+5. **Header logo.** The in-game header shows the logo like the home screen: PLAYIN' on red, SPADES on blue.
 
 ## Non-goals and anti-goals
 
@@ -49,7 +49,7 @@ The table often tallies scores after the fact, so a renege is sometimes remember
 - A small white bubble with an arrow, about 4 seconds, then it fades. Any tap closes it. It ignores taps (they reach the button under it). Shown once per phone; the phone remembers under its own storage key, apart from game data. Not shown while a sheet is open.
 
 ### Header logo
-- The scoreboard header reads WE, then PLAYNIN' on a red block, then SPADES on a blue block. Other screens keep their own titles.
+- The scoreboard header reads WE, then PLAYIN' on a red block, then SPADES on a blue block. Other screens keep their own titles.
 
 ## Left to the builder
 Exact spacing and type sizes, test names, and module layout, following the existing code.
