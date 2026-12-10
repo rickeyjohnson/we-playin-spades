@@ -1,14 +1,17 @@
-/* Broadcast theme tokens (spec §7). */
+/* Broadcast theme tokens (spec §7), "Night game" colors: red vs blue on a dark screen. */
 :root {
-  --page: #f3f3f5;
-  --ink: #0b0b0e;
-  --text-1: #50505c;
-  --text-2: #70707c;
-  --text-3: #8a8a96;
-  --line: #e2e2e8;
-  --red: #e1251b;
-  --blue: #1b4fd8;
-  --card-shadow: 0 1px 0 rgba(0, 0, 0, .05), 0 4px 14px rgba(0, 0, 0, .06);
+  --page: #121217;      /* screen background */
+  --surface: #1c1c24;   /* cards, sheet rows */
+  --surface-2: #272730; /* controls on a card: stepper buttons, chips, table heads */
+  --ink: #050507;       /* black chrome: header, mode bar, toast bar */
+  --text: #ededf2;      /* main text; also the fill of primary buttons and selected states */
+  --text-1: #c4c4cf;
+  --text-2: #9a9aa8;
+  --text-3: #7c7c8a;
+  --line: #2c2c36;
+  --red: #ee3b2b;
+  --blue: #336dff;
+  --card-shadow: 0 0 0 1px rgba(255, 255, 255, .04);
   --display: 'Anton', 'Impact', sans-serif;
   --body: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   --safe-top: env(safe-area-inset-top, 0px);
@@ -17,7 +20,7 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { background: var(--ink); -webkit-text-size-adjust: 100%; }
-body { background: var(--ink); color: var(--ink); font-family: var(--body); overflow-x: hidden; }
+body { background: var(--ink); color: var(--text); font-family: var(--body); overflow-x: hidden; }
 button, input { font: inherit; color: inherit; }
 button { background: none; border: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 button:disabled { cursor: default; }

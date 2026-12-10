@@ -59,8 +59,8 @@ The theme is **"Broadcast"**, picked from nine options. The mockups are the visu
 
 Design tokens:
 
-- **Colors:** page `#f3f3f5`, ink and header bar `#0b0b0e`, secondary text `#50505c` / `#70707c` / `#8a8a96`, cards white with radius 12 and shadow `0 1px 0 rgba(0,0,0,.05), 0 4px 14px rgba(0,0,0,.06)`.
-- **Teams:** team 1 red `#e1251b` (seats 1 and 3), team 2 blue `#1b4fd8` (seats 2 and 4). Team blocks are full-width color panels with white text.
+- **Colors ("Night game", chosen 2026-12-09 over the original light page):** dark page `#121217`, black header and bars `#050507`, cards `#1c1c24` with radius 12, controls on cards `#272730`, text `#ededf2` with secondary `#c4c4cf` / `#9a9aa8` / `#7c7c8a`, lines `#2c2c36`. Primary buttons and selected states are white with black text.
+- **Teams:** team 1 red `#ee3b2b` (seats 1 and 3), team 2 blue `#336dff` (seats 2 and 4). Team blocks are full-width color panels with white text. The mockups show the original light page; their layout still applies.
 - **Type:** Anton (scores, counters, headings, buttons, uppercase) and Barlow Condensed 500/600/700 (everything else).
 - **Sizes:** scoreboard scores about 74 px, bid/trick counters about 62 px. Primary buttons are full-width, black, 56 px tall, Anton uppercase.
 - **Header:** black bar on every in-game screen showing "WE PLAYNIN' SPADES" (with "SPADES" in red), plus target score and ⚑ (penalties) on the right.
