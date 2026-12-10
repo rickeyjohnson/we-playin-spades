@@ -8,9 +8,10 @@ import * as setup from './screens/setup.js';
 import * as scoreboard from './screens/scoreboard.js';
 import * as tricks from './screens/tricks.js';
 import * as bids from './screens/bids.js';
+import * as penalties from './screens/penalties.js';
 
 const SCREENS = { home, setup, scoreboard, tricks, bids };
-const SHEETS = {};
+const SHEETS = { penalties };
 
 const GLOBAL_ACTIONS = {
   home: (ctx) => ctx.go('home'),
