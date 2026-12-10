@@ -9,8 +9,9 @@ import * as scoreboard from './screens/scoreboard.js';
 import * as tricks from './screens/tricks.js';
 import * as bids from './screens/bids.js';
 import * as penalties from './screens/penalties.js';
+import * as gameover from './screens/gameover.js';
 
-const SCREENS = { home, setup, scoreboard, tricks, bids };
+const SCREENS = { home, setup, scoreboard, tricks, bids, gameover };
 const SHEETS = { penalties };
 
 const GLOBAL_ACTIONS = {

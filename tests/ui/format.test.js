@@ -8,3 +8,7 @@ it('labels and toasts', () => {
   expect(lineLabel({ kind: 'bags', count: 1, points: 1 }, GAME)).toBe('1 bag');
   expect(toastText({ boston: null, teams: [{ lines: [] }, { lines: [{ kind: 'nil', seat: 3, made: false }] }] }, GAME, 6)).toBe("Kim's nil broken");
 });
+it('scores use a real minus sign (Global Constraints)', async () => {
+  const { num } = await import('../../src/ui/format.js');
+  expect(num(-10)).toBe('−10'); expect(num(70)).toBe('70'); expect(num(0)).toBe('0');
+});

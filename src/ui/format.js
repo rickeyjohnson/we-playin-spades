@@ -7,6 +7,9 @@ export const playerName = (game, seat) => game.seats[seat];
 export const teamName = (game, team) => game.teamNames[team];
 export const partners = (game, team) => `${game.seats[team]} & ${game.seats[team + 2]}`;
 
+/** A score or total: negatives use U+2212 (−10), positives stay bare. */
+export const num = (n) => (n < 0 ? `−${Math.abs(n)}` : `${n}`);
+
 /** +51, −39 (U+2212), 0. */
 export function signed(n) {
   if (n > 0) return `+${n}`;

@@ -3,7 +3,7 @@
 import { esc, header, toast, TEAM_CLASS } from '../components.js';
 import { targetSettings } from '../../engine/rules.js';
 import { undo } from '../../store/actions.js';
-import { signed, partners, teamName, playerName, bidSummary, dealerLine } from '../format.js';
+import { num, signed, partners, teamName, playerName, bidSummary, dealerLine } from '../format.js';
 
 function teamBlock(game, d, t, deltas) {
   const { bagLimit } = targetSettings(game.target);
@@ -14,7 +14,7 @@ function teamBlock(game, d, t, deltas) {
     ${lead > 0 ? `<span class="leadtag" data-testid="lead">+${lead}</span>` : ''}
     <div class="tname">${esc(teamName(game, t))}${deltas ? `<span class="delta" data-testid="delta-${t}">${signed(deltas[t])}</span>` : ''}</div>
     <div class="players">${esc(partners(game, t))}</div>
-    <div class="score" data-testid="score-${t}">${d.totals[t]}</div>
+    <div class="score" data-testid="score-${t}">${num(d.totals[t])}</div>
     <div class="bags" aria-hidden="true">${segs}</div>
     <div class="baglabel" data-testid="bags-${t}">${bags > bagLimit ? `${bags} bags` : `${bags} of ${bagLimit} bags`}</div>
   </div>`;
@@ -40,7 +40,7 @@ function nextCard(game, d) {
 function historyRows(game, d) {
   const rows = d.rows.map((r) => {
     if (r.kind === 'hand') {
-      const cell = (t) => `<span><i${r.deltas[t] < 0 ? ' class="neg"' : ''}>${signed(r.deltas[t])}</i><b>${r.totals[t]}</b></span>`;
+      const cell = (t) => `<span><i${r.deltas[t] < 0 ? ' class="neg"' : ''}>${signed(r.deltas[t])}</i><b>${num(r.totals[t])}</b></span>`;
       return `<button class="hrow" data-action="edit" data-arg="${r.number}" data-testid="row-${r.number}" aria-label="Edit hand ${r.number}">
         <span>${r.number}</span>${cell(0)}${cell(1)}</button>`;
     }
@@ -59,7 +59,7 @@ export function render({ game, derived: d, ui }) {
   const lastHandRow = [...d.rows].reverse().find((r) => r.kind === 'hand');
   let note = '';
   if (ui.toast) note = toast(ui.toast);
-  else if (d.tied && d.status === 'active') note = toast({ text: `Tied at ${d.totals[0]}. Play another hand.` });
+  else if (d.tied && d.status === 'active') note = toast({ text: `Tied at ${num(d.totals[0])}. Play another hand.` });
   const over = d.status === 'over';
   const cta = over
     ? '<button class="cta sticky" data-action="see-result" data-testid="main-cta">See result</button>'

@@ -1,5 +1,6 @@
 import { esc, TEAM_CLASS } from '../components.js';
 import { rematchSetup } from '../../store/actions.js';
+import { num } from '../format.js';
 
 const lastGame = (data) => [...data.games].sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0)).at(-1) ?? null;
 
@@ -9,7 +10,7 @@ export function render({ data, game, derived }) {
     ? `<button class="resume" data-action="continue" data-testid="continue">
         <div class="top"><b>Continue</b><span class="lbl">Hand ${derived.nextHand} · to ${game.target}</span></div>
         <div class="mini2">${[0, 1].map((t) =>
-          `<div class="${TEAM_CLASS[t]}"><span>${esc(game.teamNames[t])}</span><b>${derived.totals[t]}</b></div>`).join('')}</div>
+          `<div class="${TEAM_CLASS[t]}"><span>${esc(game.teamNames[t])}</span><b>${num(derived.totals[t])}</b></div>`).join('')}</div>
       </button>`
     : '';
   const rematch = lastGame(data)
