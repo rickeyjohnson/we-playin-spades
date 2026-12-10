@@ -17,7 +17,7 @@ const SHEETS = { penalties };
 
 const GLOBAL_ACTIONS = {
   home: (ctx) => ctx.go('home'),
-  penalties: (ctx) => ctx.set({ sheet: 'penalties', penaltyNote: null }),
+  penalties: (ctx) => ctx.set({ sheet: 'penalties', penaltyNote: null, confirmEnd: false, renegeHand: null }),
   'close-sheet': (ctx) => ctx.set({ sheet: null }),
 };
 
