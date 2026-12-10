@@ -57,3 +57,31 @@ it('a new game gets an id where crypto.randomUUID is missing, as on a plain-http
     expect(a.id).toMatch(/^[0-9a-f]{32}$/); expect(a.id).not.toBe(b.id);
   } finally { delete crypto.randomUUID; }
 });
+
+// 2026-12-09: end early, renege on a saved hand
+const twoHands = () => A.saveHand(A.lockBids(A.saveHand(g0, { tricks: [7, 6], nilResults: {} }), [team(5), team(4)]), { tricks: [6, 7], nilResults: {} }); // Us 121, Them 103
+it('end early: no winner, totals kept, the hand in play kept inside the end event', () => {
+  const g = A.lockBids(twoHands(), [team(4), team(5)]);
+  const e = A.endEarly(g);
+  expect(e.draft).toBeNull();
+  expect(e.events.at(-1)).toEqual({ type: 'end', afterHand: 2, draft: g.draft });
+  expect(replay(e)).toMatchObject({ status: 'over', winner: null, endedBy: 'early', totals: [121, 103], lastHand: 2 });
+  expect(replay(A.endEarly(g0))).toMatchObject({ status: 'over', winner: null, endedBy: 'early', lastHand: 0 });
+});
+it('end early is a no-op on a finished game', () => {
+  const won = A.saveHand(A.startGame({ ...setup, target: 200 }, { id: 'w' }), { tricks: [13, 0], nilResults: {} });
+  expect(A.endEarly(won)).toBe(won);
+});
+it('keep playing (undo of an early end) restores the events and the hand in play', () => {
+  const g = A.lockBids(twoHands(), [team(4), team(5)]);
+  expect(A.undo(A.endEarly(g))).toEqual(g);
+  expect(A.undo(A.endEarly(twoHands()))).toEqual(twoHands());
+});
+it('toggle renege on a saved hand rescores; toggling again restores', () => {
+  const g = twoHands();
+  const r = A.toggleHandRenege(g, 2, 0);
+  expect(r.events[1].renege).toEqual([true, false]);
+  expect(replay(r).totals).toEqual([70, 103]);
+  expect(replay(A.toggleHandRenege(r, 2, 0)).totals).toEqual([121, 103]);
+  expect(A.toggleHandRenege(g, 9, 0)).toBe(g);
+});

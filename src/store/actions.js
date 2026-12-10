@@ -52,6 +52,10 @@ export function saveHand(game, { tricks, nilResults }) {
  *  events stored after that hand (never shown, since replay stops at the end) go with it. */
 export function undo(game) {
   const d = replay(game);
+  if (d.endedBy === 'early') { // Keep playing: drop the end, bring back the hand that was in play
+    const i = game.events.findIndex((e) => e.type === 'end');
+    return { ...game, events: game.events.slice(0, i), draft: game.events[i].draft ?? null };
+  }
   const kept = d.status === 'over'
     ? game.events.slice(0, game.events.findIndex((e) => e.type === 'hand' && e.number === d.lastHand) + 1)
     : game.events;
@@ -61,6 +65,14 @@ export function undo(game) {
   if (last.type !== 'hand') return { ...game, events };
   const { number, dealer, bids, renege, tricks, nilResults } = last;
   return { ...game, events, draft: { number, dealer, bids, renege: [...renege], tricks: [...tricks], nilResults: { ...nilResults } } };
+}
+
+/** Stop a game before anyone reaches the target. It doesn't count: no winner. The hand in
+ *  play, if any, is kept inside the end event so undo (Keep playing) can bring it back. */
+export function endEarly(game) {
+  const d = replay(game);
+  if (d.status !== 'active') return game;
+  return { ...game, events: [...game.events, { type: 'end', afterHand: d.lastHand, draft: game.draft }], draft: null };
 }
 
 /** Misdeal or no spades: throw away the hand in play; the same dealer deals again. */
@@ -86,6 +98,14 @@ export function undoPenalty(game) {
   const last = game.events.at(-1);
   if (!last || (last.type !== 'tableTalk' && last.type !== 'falseRenege')) return game;
   return { ...game, events: game.events.slice(0, -1) };
+}
+
+/** Mark or clear a renege on a saved hand (the table often tallies later); replay rescores the rest. */
+export function toggleHandRenege(game, number, team) {
+  if (!game.events.some((e) => e.type === 'hand' && e.number === number)) return game;
+  const events = game.events.map((e) =>
+    e.type === 'hand' && e.number === number ? { ...e, renege: e.renege.map((v, i) => (i === team ? !v : v)) } : e);
+  return { ...game, events };
 }
 
 /** Edit a past hand; replay recomputes everything after it. */

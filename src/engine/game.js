@@ -48,6 +48,9 @@ export function replay(game) {
         status = 'over'; winner = end.winner; endedBy = 'target';
         break;
       }
+    } else if (ev.type === 'end') { // ended early: the game doesn't count, nobody wins
+      status = 'over'; winner = null; endedBy = 'early'; tied = false;
+      break;
     } else if (ev.type === 'tableTalk' || ev.type === 'falseRenege') {
       const warning = ev.type === 'tableTalk' && !warned[ev.team];
       if (warning) warned[ev.team] = true;
