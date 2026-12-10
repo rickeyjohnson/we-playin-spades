@@ -6,8 +6,9 @@ import { replay } from '../engine/game.js';
 import * as home from './screens/home.js';
 import * as setup from './screens/setup.js';
 import * as scoreboard from './screens/scoreboard.js';
+import * as tricks from './screens/tricks.js';
 
-const SCREENS = { home, setup, scoreboard };
+const SCREENS = { home, setup, scoreboard, tricks };
 const SHEETS = {};
 
 const GLOBAL_ACTIONS = {
