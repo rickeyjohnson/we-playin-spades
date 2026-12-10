@@ -85,7 +85,7 @@ export const actions = {
     }
     const g = toggleHandRenege(ctx.game, r.n, team);
     ctx.commit(g);
-    if (replay(g).status === 'over') ctx.go('gameover'); // fewer bags can mean a later hand now reaches the target
+    if (replay(g).status === 'over') ctx.go('gameover'); // a renege cancels a negative hand too (8.2.4), so a later hand can now reach the target
     else ctx.set({ toast: null, renegeHand: r.n });
   },
   'end-ask': (ctx) => ctx.set({ confirmEnd: true }),

@@ -1,7 +1,8 @@
 // Mount the app: holds the saved data and the screen state, renders the
 // current screen, and routes clicks on [data-action] to the screen's actions.
 
-import { loadData, saveData } from '../store/storage.js';
+import { loadData, saveData, loadTips, saveTip } from '../store/storage.js';
+import { pickTip, showTip } from './tips.js';
 import { replay } from '../engine/game.js';
 import * as home from './screens/home.js';
 import * as setup from './screens/setup.js';
@@ -33,6 +34,8 @@ function bootScreen({ game, derived }) {
 export function mountApp(root, { storage = localStorage } = {}) {
   let data = loadData(storage);
   let ui = { screen: 'home', sheet: null, form: {}, toast: null };
+  const tipsSeen = loadTips(storage);
+  let tipShowing = false;
 
   const activeGame = () => data.games.find((g) => g.id === data.activeId) ?? null;
 
@@ -71,6 +74,19 @@ export function mountApp(root, { storage = localStorage } = {}) {
     if (sheet) html += sheet.render(c);
     root.innerHTML = html;
     root.dataset.screen = ui.screen;
+    maybeTip(c);
+  }
+
+  /** At most one first-game tip at a time, each once per phone. */
+  function maybeTip(c) {
+    if (tipShowing) return;
+    const tip = pickTip(c, tipsSeen);
+    const target = tip && root.querySelector(tip.target);
+    if (!target) return;
+    tipsSeen.add(tip.id);
+    saveTip(tip.id, storage);
+    tipShowing = true;
+    showTip(root.ownerDocument, target, tip, () => { tipShowing = false; });
   }
 
   function handlerFor(name) {

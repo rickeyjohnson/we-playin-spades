@@ -10,7 +10,11 @@ Open it on your phone and use "Add to Home Screen". After the first visit it wor
 
 - Team bids by default, or each player's bid
 - Nil, blind nil, double nil, bags, sets, Boston, and penalties per the rulebook
+- Tap any hand to see how its points add up: bid made or set, nils, bags, bag penalty, renege
+- Mark a renege on any saved hand from the ⚑ sheet, for tables that tally later
+- End a game early (it doesn't count), with a way to take it back
 - Undo the last hand, edit any past hand, rematch with the same teams
+- Two quick tips the first time you play on a phone
 - Keeps the screen awake during a game
 
 ## Run it locally
